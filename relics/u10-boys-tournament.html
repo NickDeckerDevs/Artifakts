@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCSA Fall 2026 · U10 Boys Tournament</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap');
+:root{--bg:#0e0f13;--sur:#16181f;--sur2:#1e2029;--line:#2a2d38;--text:#e8eaf0;--mut:#8b91a3;--red:#e63946;--green:#2dc653;--yel:#f9c74f;--pur:#9c4dcc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 'DM Sans',system-ui,sans-serif;padding-bottom:64px}
+header{border-bottom:2px solid var(--red);padding:32px 20px 24px;text-align:center}
+h1,h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:1.5px}
+h1{font-size:40px;line-height:1.1}
+h2{font-size:26px;margin:48px 0 6px}
+main{max-width:560px;margin:0 auto;padding:0 18px}
+.hint{color:var(--mut);font-size:14px;margin-bottom:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+sup{font-size:.65em;margin-left:1px;color:var(--mut)}
+.shirt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:10px}
+.sc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sur);border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.sc.on{border-color:var(--pur);background:#221a2d}
+.tag{font-weight:700;font-size:13px;white-space:nowrap}
+.card{background:var(--sur);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-bottom:16px}
+.card h3{font-size:13px;color:var(--mut);font-weight:500;padding:12px 0 4px}
+table{width:100%;border-collapse:collapse}
+th{color:var(--mut);font-weight:500;font-size:12px;padding:10px 0}
+td{padding:13px 0;text-align:center;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr.me td{background:rgba(156,77,204,.18)}
+tr.cut td{border-top:2px dashed var(--green)}
+.team{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px 0;text-align:left}
+.team.win{color:var(--green);font-weight:700}
+.game{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-size:15px}
+.game .r{text-align:right}.game .r .shirt{margin:0 0 0 10px}
+input{width:48px;height:44px;text-align:center;background:var(--sur2);color:var(--text);border:1px solid var(--line);border-radius:8px;font:24px 'Bebas Neue',Impact,sans-serif}
+input:disabled{opacity:1;border-color:transparent}
+details{margin-top:48px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;border-top:1px solid var(--line)}
+.grid td,.grid th{text-align:center;font-size:12px}
+.reset{background:none;border:1px solid var(--line);border-radius:8px;padding:12px 18px;color:var(--mut);margin-top:16px}
+.gt{font-size:17px;margin:28px 0 10px}
+details.sc{display:block;margin-top:0;padding:0}
+details.sc>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:400;border:0;padding:16px;list-style:none}
+details.sc>summary::-webkit-details-marker{display:none}
+details.sc .tag{text-align:right;white-space:normal}
+details.sc .body{padding:14px 16px 16px;border-top:1px solid var(--line);font-size:15px}
+details.sc ul{margin:8px 0 8px 20px}details.sc li{margin-bottom:6px}
+.ex{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ex button{background:var(--sur2);border:1px solid var(--pur);border-radius:8px;padding:12px}
+.pick{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.pick label{font-weight:700}
+.pick select{font:inherit;background:var(--sur2);color:var(--text);border:1px solid var(--pur);border-radius:8px;padding:12px}
+.pick .reset{margin-top:0}
+.how{margin:8px 0 0 20px;font-size:15px}.how li{margin-bottom:8px}
+html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin-top:18px;font-size:15px;color:var(--mut)}.jump a{color:#64b5f6;text-decoration:underline;text-underline-offset:4px;font-weight:700;padding:8px 0}
+</style>
+</head>
+<body>
+<header><h1>U10 Boys Tournament</h1><div class="hint" style="margin:6px 0 0">CCSA Fall 2026 · Top 4 make the semifinals</div><nav class="jump" aria-label="Jump to a section">Jump to: <a href="#title">Scenarios</a><a href="#picture">Standings</a><a href="#sunday">Bracket</a></nav></header>
+<main>
+<h2 style="margin-top:32px;font-size:32px;text-align:center">Road to the Semifinals</h2>
+<p style="text-align:center;font-weight:700;margin-top:6px">Nothing here is a guarantee.<br>It gets more accurate after Thursday's games.</p>
+<div class="pick"><label for="team">Pick your team</label><select id="team"></select><button class="reset" id="share">Copy link for this team</button>
+<ul class="how">
+<li>Choose your team color under <b>Pick your team</b>. The small number is the team number, so Purple<sup>4</sup> is Team 4.</li>
+<li>Go to <b>Your Team's Scenarios</b> and tap a result, like winning or tying a game.</li>
+<li>Read what has to happen, then tap a button such as <b>See us get in</b>.</li>
+<li>Check <b>Standings</b> and <b>Sunday's Bracket</b> to see how it would look.</li>
+<li>Tap <b>Start over</b> at the bottom of <b>All Games</b> to clear it.</li>
+</ul></div>
+<h2 id="title"></h2>
+<p class="hint" id="opps"></p>
+<p class="hint" id="tbhint"></p>
+<div id="scen"></div>
+
+<div id="picture">
+<h2>Standings</h2>
+<p class="hint" id="showing"></p>
+<div class="card"><table><thead><tr><th>Team</th><th>W</th><th>T</th><th>L</th><th>Goals against</th><th>Pts</th></tr></thead><tbody id="stand"></tbody></table></div>
+<h2 id="sunday">Sunday's Bracket</h2>
+<p class="hint">Tap a team to send it to the final.</p>
+<div id="bracket"></div>
+</div>
+
+<h2>All Games</h2>
+<p class="hint">Type any score to try your own.</p>
+<div id="games"></div>
+<button class="reset" id="reset">↺ Start over</button>
+
+<details><summary>Every possible finish</summary>
+<p class="hint">Percent of result combinations ending at each place. Not odds of winning.</p>
+<table class="grid" id="grid"></table></details>
+<details style="margin-top:0"><summary>Points and tiebreakers</summary>
+<p class="hint">Shutout win 5 · Win 4 · Tie 2 · Loss 0<br>1. Head-to-head (only when 2 teams are tied)<br>2. Fewest goals allowed<br>3. Goal difference (max 4 per game)<br>4. Goals scored</p></details>
+</main>
+<script>
+const T=[1,2,3,4,5,6,7,8];
+const NAME=[,"Green","Light Blue","Grey","Purple","White","Dark Blue","Yellow","Red"];
+const COL=[,"#2e7d32","#64b5f6","#9e9e9e","#9c4dcc","#ffffff","#3d62c4","#f7d774","#d32f2f"];
+const DONE=[[5,3,0,4],[1,4,0,3],[7,8,3,1],[6,2,1,2]];
+const DAYS=[["Thursday, Dec 10 · 7:30 PM",[0,1,2,3]],["Saturday, Dec 12",[4,5,6,7]]];
+const GAMES=[[2,5],[1,7],[3,4],[6,8],[2,4],[1,3],[6,7],[8,5]];
+// Real final scores go here after each game, in the order of GAMES, e.g. {2:[1,3]} = Grey 1, Purple 3
+const REAL={};
+// Default "leaders win 2-1" results, used to build examples
+const EXAMPLE={0:[2,1],1:[1,2],2:[2,1],3:[2,1],4:[1,2],5:[1,2],6:[1,2],7:[2,1]};
+let P=4;
+let sc, sel=null, sf=[null,null];
+const $=id=>document.getElementById(id);
+const fresh=()=>GAMES.map((g,i)=>REAL[i]?REAL[i].slice():["",""]);
+const set=i=>sc[i][0]!==""&&sc[i][1]!=="";
+const oc=(a,b)=>a>b?(b==0?0:1):a<b?(a==0?4:3):2;
+const PTS=[5,4,2,0,0];
+const shirt=t=>`<span class="shirt" style="background:${COL[t]}"></span>`;
+const nm=t=>`${NAME[t]}<sup>${t}</sup>`;
+
+function table(){
+  const r=Array.from({length:9},()=>({W:0,D:0,L:0,GA:0,GD:0,GF:0,pts:0}));
+  const add=(a,b,x,y)=>[[a,x,y],[b,y,x]].forEach(([t,f,g])=>{const s=r[t],o=oc(f,g);s.GF+=f;s.GA+=g;s.GD+=Math.max(-4,Math.min(4,f-g));s.pts+=PTS[o];o<2?s.W++:o==2?s.D++:s.L++});
+  DONE.forEach(g=>add(...g));
+  GAMES.forEach(([a,b],i)=>{if(set(i))add(a,b,+sc[i][0],+sc[i][1])});
+  return r;
+}
+const cmp=(x,y)=>x.GA-y.GA||y.GD-x.GD||y.GF-x.GF;
+function h2h(a,b){
+  let v=0;
+  const chk=(p,q,x,y)=>{if(p==a&&q==b)v=Math.sign(x-y);if(p==b&&q==a)v=Math.sign(y-x)};
+  DONE.forEach(g=>chk(...g));
+  GAMES.forEach(([p,q],i)=>{if(set(i))chk(p,q,+sc[i][0],+sc[i][1])});
+  return v;
+}
+function rank(r){
+  const n=t=>T.filter(u=>r[u].pts==r[t].pts).length;
+  return T.slice().sort((a,b)=>r[b].pts-r[a].pts||(n(a)==2?-h2h(a,b):0)||cmp(r[a],r[b])||a-b);
+}
+
+// Every combination of open games. forced = {game:[allowed outcomes]}
+function simulate(forced={}){
+  const pts=Array(9).fill(0), h=Array.from({length:9},()=>Array(9).fill(0));
+  const play=(a,b,o,k)=>{pts[a]+=k*PTS[o];pts[b]+=k*PTS[4-o];h[a][b]=k>0?Math.sign(2-o):0;h[b][a]=-h[a][b]};
+  DONE.forEach(([a,b,x,y])=>play(a,b,oc(x,y),1));
+  const list=GAMES.map((g,i)=>REAL[i]?[oc(...REAL[i])]:forced[i]||[0,1,2,3,4]);
+  const st=Array.from({length:9},()=>({n:0,in:0,tb:0,pos:Array(9).fill(0)}));
+  (function go(i){
+    if(i<8){const [a,b]=GAMES[i];for(const o of list[i]){play(a,b,o,1);go(i+1);play(a,b,o,-1)}return}
+    for(const t of T){
+      let above=0,eq=0,other=0;
+      for(const u of T){if(u==t)continue;if(pts[u]>pts[t])above++;else if(pts[u]==pts[t]){eq++;other=u}}
+      let lo=above+1,hi=lo+eq;
+      if(eq==1&&h[t][other]){h[t][other]>0?hi=lo:lo=hi}
+      const s=st[t];s.n++;
+      if(hi<=4)s.in++;else if(lo<=4)s.tb++;
+      for(let p=lo;p<=hi;p++)s.pos[p]+=1/(hi-lo+1);
+    }
+  })(0);
+  return st;
+}
+
+const WTL=["Beat","Tie","Lose to"], DAY=["Thu","Sat"];
+const G="#2dc653",Y="#f9c74f",O="#f4a261",R="#e63946",GR="#8b91a3";
+const mine=()=>GAMES.map((g,i)=>i).filter(i=>GAMES[i].includes(P));
+const opp=i=>GAMES[i][0]==P?GAMES[i][1]:GAMES[i][0];
+// outcomes (from the first team's side) that mean P wins, ties or loses game i
+const res=(i,w)=>w==1?[2]:(w==0)==(GAMES[i][0]==P)?[0,1]:[3,4];
+const mineResult=i=>[0,1,2].find(w=>res(i,w).includes(oc(...REAL[i])));
+const list=a=>"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+
+// Every way the open games can go for one card. v: 2 in, 1 tiebreaker, 0 out
+function analyse(x,y){
+  const [m0,m1]=mine(), others=GAMES.map((g,i)=>i).filter(i=>i!=m0&&i!=m1&&!REAL[i]);
+  const pts=Array(9).fill(0), h=Array.from({length:9},()=>Array(9).fill(0));
+  const play=(a,b,o,k)=>{pts[a]+=k*PTS[o];pts[b]+=k*PTS[4-o];h[a][b]=k>0?Math.sign(2-o):0;h[b][a]=-h[a][b]};
+  DONE.forEach(([a,b,p,q])=>play(a,b,oc(p,q),1));
+  GAMES.forEach(([a,b],i)=>{if(REAL[i]&&i!=m0&&i!=m1)play(a,b,oc(...REAL[i]),1)});
+  const opts=i=>REAL[i]?[oc(...REAL[i])]:res(i,i==m0?x:y);
+  const combos=[], cur=Array(8);
+  const order=[m0,m1,...others], full=GAMES.every((g,i)=>REAL[i]);
+  (function go(n){
+    if(n<order.length){const i=order[n],[a,b]=GAMES[i];
+      for(const o of (n<2?opts(i):[0,1,2,3,4])){cur[i]=o;play(a,b,o,1);go(n+1);play(a,b,o,-1)}return}
+    let above=0,eq=0,other=0;
+    for(const u of T){if(u==P)continue;if(pts[u]>pts[P])above++;else if(pts[u]==pts[P]){eq++;other=u}}
+    let lo=above+1,hi=lo+eq;
+    if(eq==1&&h[P][other]){h[P][other]>0?hi=lo:lo=hi}
+    if(full){sc=fresh();lo=hi=rank(table()).indexOf(P)+1}
+    combos.push({c:cur.slice(),v:hi<=4?2:lo>4?0:1});
+  })(0);
+  return {combos,others,m0,m1};
+}
+const share=(a,v)=>a.length?a.filter(k=>k.v==v).length/a.length:0;
+const score=a=>share(a,2)+share(a,1)/2;
+function verdict(c){
+  const i=share(c,2);
+  if(i==1)return ["We're in",G];
+  if(share(c,0)==1)return ["Eliminated",GR];
+  if(i>=.9)return ["Almost certainly in",G];
+  if(i>=.6)return ["Need some help",Y];
+  if(i>=.3)return ["Need help",O];
+  return ["Long shot",R];
+}
+// Plain words for "this game ends one of these ways"
+function phrase(i,set){
+  const [a,b]=GAMES[i], k=[...set].sort().join("");
+  return {"01":[a,"beats",b],"34":[b,"beats",a],"2":[a,"ties",b],"012":[a,"doesn't lose to",b],"234":[b,"doesn't lose to",a],"0":[a,"shutout",b],"4":[b,"shutout",a]}[k];
+}
+function sentences(parts){
+  const say=([a,v,b])=>v=="shutout"?`${nm(a)} beats ${nm(b)} by shutout`:`${nm(a)} ${v} ${nm(b)}`;
+  const out=[],used=new Set();
+  parts.forEach((p,n)=>{
+    if(used.has(n))return;
+    const m=parts.findIndex((q,k)=>k>n&&!used.has(k)&&q[0]==p[0]&&q[1]==p[1]);
+    const both={"shutout":"wins both games by shutout","beats":"wins both games","doesn't lose to":"doesn't lose either game"}[p[1]];
+    if(m>-1&&both){used.add(m);out.push(`${nm(p[0])} ${both}`)}else out.push(say(p));
+  });
+  return out;
+}
+function explainCard(x,y,{combos,others,m0,m1}){
+  const i=share(combos,2);
+  if(i==1)return "Nothing the other teams do can knock us out.";
+  if(share(combos,0)==1)return "We can't reach the top 4 from here.";
+  let text="";
+  const SETS=[[0,1],[2],[3,4]];
+  const out=combos.filter(k=>k.v==0);
+  const need=others.map(g=>{const seen=new Set(out.map(k=>k.c[g]));return seen.size<5?phrase(g,seen):null}).filter(Boolean);
+  if(i>=.75){
+    const safe=[];
+    for(const g of others)for(const set of SETS)if(combos.every(k=>!set.includes(k.c[g])||k.v==2))safe.push(sentences([phrase(g,set)])[0]);
+    if(safe.length)text+=`We're in outright if ${safe.slice(0,3).join(", or ")}.<br><br>`;
+    if(!out.length)text+="Nothing knocks us out outright. The worst case is a tiebreaker.";
+    else if(need.length)text+="We're only knocked out if <b>every one</b> of these happens:"+list(sentences(need))+"If even one doesn't, we're in or in a tiebreaker.";
+  }
+  if(i<.75||(out.length&&!need.length)){
+    const best=others.map(g=>{let top=null;for(const set of SETS){const v=score(combos.filter(k=>set.includes(k.c[g])));if(!top||v>top.v)top={v,set,g}}return top})
+      .filter(t=>t.v>score(combos)+.005).sort((a,b)=>b.v-a.v).slice(0,3);
+    const all=combos.filter(k=>best.every(t=>t.set.includes(k.c[t.g])));
+    const without=combos.some(k=>k.v==2&&!best.every(t=>t.set.includes(k.c[t.g])));
+    if(best.length)text+="These help the most:"+list(sentences(best.map(t=>phrase(t.g,t.set))))+
+      (without?"<b>They don't all have to happen.</b> ":"")+(share(all,2)<1?"Even if all of them do, we're still not guaranteed a spot.":"If all of them happen, we're in.");
+  }
+  // shutouts, only when they change something
+  [[m0,x,"Thursday"],[m1,y,"Saturday"]].forEach(([g,w,day])=>{
+    if(w!=0||REAL[g])return;
+    const so=GAMES[g][0]==P?0:4, v=share(combos.filter(k=>k.c[g]==so),2);
+    if(v==1)text+=`<br><br>Win ${day} by shutout and we're clinched.`;
+    else if(v>=.995&&i<.995)text+=`<br><br>A shutout on ${day} makes it nearly certain.`;
+    else if(v-i>=.1)text+=`<br><br>A shutout on ${day} helps a lot.`;
+  });
+  return text||"We need nearly everything to go our way.";
+}
+const TYPES={"22":"If we lose both","12":"If we tie one and lose one","11":"If we tie both","02":"If we win one and lose one","01":"If we win one and tie one","00":"If we win both"};
+const ORDER=["22","12","11","02","01","00"]; // weakest to strongest
+const KINDS={in:"See us get in",tb:"See a tiebreaker",out:"See us miss"};
+function drawScenarios(){
+  const [m0,m1]=mine(), groups={};
+  for(let x=0;x<3;x++)for(let y=0;y<3;y++){
+    if(REAL[m0]&&mineResult(m0)!=x||REAL[m1]&&mineResult(m1)!=y)continue;
+    const a=analyse(x,y), key=[x,y].sort().join("");
+    (groups[key]??=[]).push({x,y,a,s:score(a.combos),i:share(a.combos,2)});
+  }
+  const keys=ORDER.filter(k=>groups[k]);
+  const strong=keys.filter(k=>groups[k].every(c=>c.i>=.75)), weak=keys.filter(k=>!strong.includes(k)).reverse();
+  const card=({x,y,a})=>{
+    const [v,c]=verdict(a.combos), has={in:share(a.combos,2),tb:share(a.combos,1),out:share(a.combos,0)};
+    const line=[[m0,x],[m1,y]].map(([g,w],n)=>`${DAY[n]}: ${REAL[g]?["Beat","Tied","Lost to"][w]:WTL[w]} ${nm(opp(g))}${REAL[g]?" (final)":""}`).join("<br>");
+    return `<details class="sc"><summary><span>${line}</span><span class="tag" style="color:${c}">${v}</span></summary><div class="body">${explainCard(x,y,a)}<div class="ex">${Object.keys(KINDS).filter(k=>has[k]>0).map(k=>`<button data-x="${x}" data-y="${y}" data-k="${k}">${KINDS[k]}</button>`).join("")}</div></div></details>`};
+  const group=(k,dir)=>`<h3 class="gt">${TYPES[k]}</h3>`+groups[k].sort((p,q)=>dir*(p.s-q.s)).map(card).join("");
+  $("scen").innerHTML=strong.map(k=>group(k,1)).join("")+(weak.length?`<h2>${strong.length?"Long shots":"What it would take"}</h2>`+weak.map(k=>group(k,-1)).join(""):"");
+  $("title").textContent="Your Team's Scenarios";
+  $("opps").innerHTML=`${nm(P)} plays ${nm(opp(m0))} Thursday and ${nm(opp(m1))} Saturday. Tap a scenario to see what has to happen.`;
+  $("tbhint").innerHTML=`<b>Tiebreakers:</b> if only one team is level with us and one of us beat the other, that game decides it. Otherwise fewest goals allowed. We've allowed ${table()[P].GA} so far, so keep their score low.`;
+}
+// An example of the wanted kind (in, tiebreaker, miss), as close as possible to "leaders win 2-1"
+function example(x,y,kind){
+  sc=fresh();
+  const [m0,m1]=mine();
+  const mineScores=[[[2,1],[2,0]],[[1,1]],[[1,2],[0,2]]], own=[[m0,x],[m1,y]].filter(([g])=>!REAL[g]);
+  const open=GAMES.map((g,i)=>i).filter(i=>i!=m0&&i!=m1&&!REAL[i]), SC=[[2,1],[1,1],[1,2],[2,0],[0,2]];
+  const pts=Array(9).fill(0), h=Array(9).fill(0);
+  const add=(a,b,v,k)=>{const o=oc(...v);pts[a]+=k*PTS[o];pts[b]+=k*PTS[4-o]};
+  const meet=(a,b,p,q)=>{if(a==P)h[b]=Math.sign(p-q);if(b==P)h[a]=Math.sign(q-p)};
+  DONE.forEach(([a,b,p,q])=>{add(a,b,[p,q],1);meet(a,b,p,q)});
+  GAMES.forEach(([a,b],i)=>{if(set(i)){add(a,b,sc[i],1);meet(a,b,+sc[i][0],+sc[i][1])}});
+  let best=null,top=-1e9;
+  (function go(n,same){
+    if(n<own.length){const [g,w]=own[n],[a,b]=GAMES[g];mineScores[w].forEach((v,k)=>{const f=a==P?v:[v[1],v[0]];sc[g]=f;add(a,b,f,1);meet(a,b,...f);go(n+1,same-100*k);add(a,b,f,-1)});return}
+    n-=own.length;
+    if(n<open.length){const g=open[n],[a,b]=GAMES[g];for(const v of SC){sc[g]=v;add(a,b,v,1);go(n+own.length+1,same+(v+""==EXAMPLE[g]+""));add(a,b,v,-1)}return}
+    if(same<=top)return;
+    let above=0,eq=0,other=0;
+    for(const u of T){if(u==P)continue;if(pts[u]>pts[P])above++;else if(pts[u]==pts[P]){eq++;other=u}}
+    let lo=above+1,hi=lo+eq;
+    if(eq==1&&h[other]){h[other]>0?hi=lo:lo=hi}
+    if(!open.length)lo=hi=rank(table()).indexOf(P)+1;
+    if((hi<=4?"in":lo>4?"out":"tb")==kind){top=same;best=sc.map(v=>v.slice())}
+  })(0,0);
+  sc=best||fresh();
+}
+function explain(kind){
+  const r=table(), seed=rank(r).indexOf(P)+1;
+  if(kind=="in")return `Example: we're in as the #${seed} seed.`;
+  if(kind=="out")return `Example: we finish #${seed} and miss.`;
+  const level=T.filter(t=>t!=P&&r[t].pts==r[P].pts);
+  return `Example tiebreaker at ${r[P].pts} points. Goals allowed: us ${r[P].GA}, ${level.map(t=>nm(t)+" "+r[t].GA).join(", ")}. Level on goals allowed means goal difference decides. We'd be #${seed}, so ${seed<=4?"we're in":"we miss"}.`;
+}
+function render(){
+  const r=table(), order=rank(r);
+  $("showing").innerHTML=sel!==null?explain(sel)+" Other games are one possible way it could happen.":GAMES.some((g,i)=>set(i)&&!REAL[i])?"Using the scores entered below.":"Results so far.";
+  $("stand").innerHTML=order.map((t,i)=>{const s=r[t];return `<tr class="${t==P?"me":""} ${i==4?"cut":""}"><td>${shirt(t)}${nm(t)}</td><td>${s.W}</td><td>${s.D}</td><td>${s.L}</td><td>${s.GA}</td><td><b>${s.pts}</b></td></tr>`}).join("");
+  const semis=[[order[0],order[3]],[order[1],order[2]]];
+  const btn=(t,i,j)=>`<button class="team ${sf[i]===j?"win":""}" data-s="${i}" data-j="${j}"><span>${shirt(t)}${nm(t)}</span><span>${sf[i]===j?"✓":""}</span></button>`;
+  const fin=semis.map((m,i)=>sf[i]===null?"Winner of semi "+(i+1):shirt(m[sf[i]])+nm(m[sf[i]]));
+  $("bracket").innerHTML=semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
+}
+function drawGames(){
+  const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ")}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
+  const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
+  $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
+}
+// Fill the other games so Purple lands in its most common spot for this pick,
+// staying as close as possible to "leaders win"
+function typical(s){
+  sc=fresh();
+  if(!REAL[2])sc[2]=SCORE[s.x].slice();
+  if(!REAL[4])sc[4]=SCORE[s.y].slice();
+  const open=Object.keys(EXAMPLE).filter(g=>!REAL[g]), found={};
+  (function go(k,same){
+    if(k<open.length){const g=open[k];for(const v of SCORE){sc[g]=v.slice();go(k+1,same+(v+""==EXAMPLE[g]+""))}return}
+    const p=rank(table()).indexOf(4), f=found[p]??={n:0,same:-1};
+    f.n++;if(same>f.same){f.same=same;f.sc=sc.map(x=>x.slice())}
+  })(0,0);
+  return Object.values(found).sort((a,b)=>b.n-a.n)[0].sc;
+}
+function reset(){sc=fresh();sel=null;sf=[null,null];drawGames();drawScenarios();sc=fresh();render();drawGrid()}
+$("scen").addEventListener("click",e=>{const d=e.target.dataset;if(d.k===undefined)return;sf=[null,null];sel=d.k;example(+d.x,+d.y,d.k);drawGames();render();$("picture").scrollIntoView&&$("picture").scrollIntoView({behavior:"smooth"})});
+$("games").addEventListener("input",e=>{const d=e.target.dataset;if(d.g===undefined)return;const v=e.target.value;sc[d.g][d.k]=v===""?"":Math.max(0,Math.floor(+v));sel=null;sf=[null,null];drawScenarios();render()});
+$("bracket").addEventListener("click",e=>{const o=e.target.closest("[data-s]");if(!o)return;sf[o.dataset.s]=+o.dataset.j;render()});
+$("reset").onclick=()=>{reset();window.scrollTo({top:0,behavior:"smooth"})};
+let all;
+function drawGrid(){
+  all??=simulate();
+  $("grid").innerHTML=`<thead><tr><th>Team</th>${T.map(p=>`<th>${p}</th>`).join("")}</tr></thead><tbody>`+T.map(t=>`<tr class="${t==P?"me":""}"><td>${nm(t)}</td>${T.map(p=>`<td>${Math.round(100*all[t].pos[p]/all[t].n)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+// team picker and shareable link
+try{const q=+new URLSearchParams(location.search).get("team");if(T.includes(q))P=q}catch(e){}
+$("team").innerHTML=T.map(t=>`<option value="${t}">${NAME[t]} (Team ${t})</option>`).join("");
+$("team").value=P;
+const setUrl=()=>{try{history.replaceState(null,"","?team="+P)}catch(e){}};
+$("team").addEventListener("change",e=>{P=+e.target.value;setUrl();reset()});
+$("share").addEventListener("click",()=>{const done=ok=>{$("share").textContent=ok?"Link copied ✓":"Copy the address bar to share";setTimeout(()=>$("share").textContent="Copy link for this team",2500)};
+  try{navigator.clipboard.writeText(location.href).then(()=>done(true),()=>done(false))}catch(e){done(false)}});
+setUrl();
+reset();
+</script>
+</body>
+</html>
