@@ -60,7 +60,7 @@ html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:ce
 <header><h1>U10 Boys Tournament</h1><div class="hint" style="margin:6px 0 0">CCSA Fall 2026 · Top 4 make the semifinals</div><nav class="jump" aria-label="Jump to a section">Jump to: <a href="#title">Scenarios</a><a href="#picture">Standings</a><a href="#sunday">Bracket</a></nav></header>
 <main>
 <h2 style="margin-top:32px;font-size:32px;text-align:center">Road to the Semifinals</h2>
-<p style="text-align:center;font-weight:700;margin-top:6px">Nothing here is a guarantee.<br>It gets more accurate after Thursday's games.</p>
+<p style="text-align:center;font-weight:700;margin-top:6px">Updated with Thursday's results.</p>
 <div class="pick"><label for="team">Pick your team</label><select id="team"></select><button class="reset" id="share">Copy link for this team</button>
 <ul class="how">
 <li>Choose your team color under <b>Pick your team</b>. The small number is the team number, so Purple<sup>4</sup> is Team 4.</li>
@@ -99,10 +99,10 @@ const T=[1,2,3,4,5,6,7,8];
 const NAME=[,"Green","Light Blue","Grey","Purple","White","Dark Blue","Yellow","Red"];
 const COL=[,"#2e7d32","#64b5f6","#9e9e9e","#9c4dcc","#ffffff","#3d62c4","#f7d774","#d32f2f"];
 const DONE=[[5,3,0,4],[1,4,0,3],[7,8,3,1],[6,2,1,2]];
-const DAYS=[["Thursday, Dec 10 · 7:30 PM",[0,1,2,3]],["Saturday, Dec 12",[4,5,6,7]]];
+const DAYS=[["Thursday, Dec 10 · Final",[0,1,2,3]],["Saturday, Dec 12",[4,5,6,7]]];
 const GAMES=[[2,5],[1,7],[3,4],[6,8],[2,4],[1,3],[6,7],[8,5]];
 // Real final scores go here after each game, in the order of GAMES, e.g. {2:[1,3]} = Grey 1, Purple 3
-const REAL={};
+const REAL={0:[1,2],1:[1,1],2:[0,3],3:[1,0]};
 // Default "leaders win 2-1" results, used to build examples
 const EXAMPLE={0:[2,1],1:[1,2],2:[2,1],3:[2,1],4:[1,2],5:[1,2],6:[1,2],7:[2,1]};
 let P=4;
@@ -184,7 +184,7 @@ function analyse(x,y){
     let lo=above+1,hi=lo+eq;
     if(eq==1&&h[P][other]){h[P][other]>0?hi=lo:lo=hi}
     if(full){sc=fresh();lo=hi=rank(table()).indexOf(P)+1}
-    combos.push({c:cur.slice(),v:hi<=4?2:lo>4?0:1});
+    combos.push({c:cur.slice(),v:hi<=4?2:lo>4?0:1,lo,hi});
   })(0);
   return {combos,others,m0,m1};
 }
@@ -192,7 +192,7 @@ const share=(a,v)=>a.length?a.filter(k=>k.v==v).length/a.length:0;
 const score=a=>share(a,2)+share(a,1)/2;
 function verdict(c){
   const i=share(c,2);
-  if(i==1)return ["We're in",G];
+  if(i==1){const b=Math.min(...c.map(k=>k.lo)),w=Math.max(...c.map(k=>k.hi));return ["In · "+(b==w?"#"+b+" seed":"#"+b+" to #"+w),G]}
   if(share(c,0)==1)return ["Eliminated",GR];
   if(i>=.9)return ["Almost certainly in",G];
   if(i>=.6)return ["Need some help",Y];
@@ -215,9 +215,20 @@ function sentences(parts){
   });
   return out;
 }
+// Where a team that is already in will finish, and what decides it
+function seedText(combos,others){
+  const best=Math.min(...combos.map(k=>k.lo)), worst=Math.max(...combos.map(k=>k.hi));
+  if(best==worst)return `We're in no matter what, as the <b>#${best} seed</b>.`;
+  let t=`We're in no matter what. We finish anywhere from <b>#${best} to #${worst}</b>.`;
+  const SETS=[[0,1,2],[2,3,4],[0,1],[2],[3,4]], sure=[];
+  for(const g of others){const got=[];for(const set of SETS){if(got.some(o=>set.every(v=>o.includes(v))))continue;const k=combos.filter(k=>set.includes(k.c[g]));if(k.length&&k.every(k=>k.hi==best)){got.push(set);sure.push(sentences([phrase(g,set)])[0])}}}
+  if(sure.length)t+=`<br><br>We're the #${best} seed if ${sure.slice(0,3).join(", or ")}.`;
+  else t+=`<br><br>It depends on the other games, and sometimes on goals allowed.`;
+  return t;
+}
 function explainCard(x,y,{combos,others,m0,m1}){
   const i=share(combos,2);
-  if(i==1)return "Nothing the other teams do can knock us out.";
+  if(i==1)return seedText(combos,others);
   if(share(combos,0)==1)return "We can't reach the top 4 from here.";
   let text="";
   const SETS=[[0,1],[2],[3,4]];
@@ -225,7 +236,7 @@ function explainCard(x,y,{combos,others,m0,m1}){
   const need=others.map(g=>{const seen=new Set(out.map(k=>k.c[g]));return seen.size<5?phrase(g,seen):null}).filter(Boolean);
   if(i>=.75){
     const safe=[];
-    for(const g of others)for(const set of SETS)if(combos.every(k=>!set.includes(k.c[g])||k.v==2))safe.push(sentences([phrase(g,set)])[0]);
+    for(const g of others){const got=[];for(const set of [[0,1,2],[2,3,4],...SETS]){if(got.some(o=>set.every(v=>o.includes(v))))continue;if(combos.every(k=>!set.includes(k.c[g])||k.v==2)){got.push(set);safe.push(sentences([phrase(g,set)])[0])}}}
     if(safe.length)text+=`We're in outright if ${safe.slice(0,3).join(", or ")}.<br><br>`;
     if(!out.length)text+="Nothing knocks us out outright. The worst case is a tiebreaker.";
     else if(need.length)text+="We're only knocked out if <b>every one</b> of these happens:"+list(sentences(need))+"If even one doesn't, we're in or in a tiebreaker.";
@@ -252,23 +263,33 @@ const TYPES={"22":"If we lose both","12":"If we tie one and lose one","11":"If w
 const ORDER=["22","12","11","02","01","00"]; // weakest to strongest
 const KINDS={in:"See us get in",tb:"See a tiebreaker",out:"See us miss"};
 function drawScenarios(){
-  const [m0,m1]=mine(), groups={};
+  const keep=sc, [m0,m1]=mine(), groups={};
+  const left=[m0,m1].filter(g=>!REAL[g]), one=left.length==1;
+  const dayOf=g=>g<4?"Thursday":"Saturday";
   for(let x=0;x<3;x++)for(let y=0;y<3;y++){
     if(REAL[m0]&&mineResult(m0)!=x||REAL[m1]&&mineResult(m1)!=y)continue;
-    const a=analyse(x,y), key=[x,y].sort().join("");
+    const a=analyse(x,y), key=one?"S"+(REAL[m0]?y:x):[x,y].sort().join("");
     (groups[key]??=[]).push({x,y,a,s:score(a.combos),i:share(a.combos,2)});
   }
-  const keys=ORDER.filter(k=>groups[k]);
+  const TT=one?{S0:`If we win ${dayOf(left[0])}`,S1:`If we tie ${dayOf(left[0])}`,S2:`If we lose ${dayOf(left[0])}`}:TYPES;
+  const keys=(one?["S2","S1","S0"]:ORDER).filter(k=>groups[k]);
   const strong=keys.filter(k=>groups[k].every(c=>c.i>=.75)), weak=keys.filter(k=>!strong.includes(k)).reverse();
   const card=({x,y,a})=>{
     const [v,c]=verdict(a.combos), has={in:share(a.combos,2),tb:share(a.combos,1),out:share(a.combos,0)};
-    const line=[[m0,x],[m1,y]].map(([g,w],n)=>`${DAY[n]}: ${REAL[g]?["Beat","Tied","Lost to"][w]:WTL[w]} ${nm(opp(g))}${REAL[g]?" (final)":""}`).join("<br>");
-    return `<details class="sc"><summary><span>${line}</span><span class="tag" style="color:${c}">${v}</span></summary><div class="body">${explainCard(x,y,a)}<div class="ex">${Object.keys(KINDS).filter(k=>has[k]>0).map(k=>`<button data-x="${x}" data-y="${y}" data-k="${k}">${KINDS[k]}</button>`).join("")}</div></div></details>`};
-  const group=(k,dir)=>`<h3 class="gt">${TYPES[k]}</h3>`+groups[k].sort((p,q)=>dir*(p.s-q.s)).map(card).join("");
+    const line=[[m0,x],[m1,y]].filter(([g])=>!one||!REAL[g]).map(([g,w])=>`${dayOf(g).slice(0,3)}: ${WTL[w]} ${nm(opp(g))}`).join("<br>");
+    let btns;
+    if(has.in==1){ // already in: show each seed we can reach
+      btns=[1,2,3,4].filter(p=>a.combos.some(k=>k.lo<=p&&p<=k.hi)).filter(p=>{example(x,y,"s"+p);return sc._ok}).map(p=>`<button data-x="${x}" data-y="${y}" data-k="s${p}">See us as the #${p} seed</button>`);
+    }else btns=Object.keys(KINDS).filter(k=>has[k]>0).map(k=>`<button data-x="${x}" data-y="${y}" data-k="${k}">${KINDS[k]}</button>`);
+    return `<details class="sc"><summary><span>${line}</span><span class="tag" style="color:${c}">${v}</span></summary><div class="body">${explainCard(x,y,a)}<div class="ex">${btns.join("")}</div></div></details>`};
+  const group=(k,dir)=>`<h3 class="gt">${TT[k]}</h3>`+groups[k].sort((p,q)=>dir*(p.s-q.s)).map(card).join("");
   $("scen").innerHTML=strong.map(k=>group(k,1)).join("")+(weak.length?`<h2>${strong.length?"Long shots":"What it would take"}</h2>`+weak.map(k=>group(k,-1)).join(""):"");
   $("title").textContent="Your Team's Scenarios";
-  $("opps").innerHTML=`${nm(P)} plays ${nm(opp(m0))} Thursday and ${nm(opp(m1))} Saturday. Tap a scenario to see what has to happen.`;
+  const said=g=>{const r=GAMES[g][0]==P?REAL[g]:[REAL[g][1],REAL[g][0]];return `${["beat","tied","lost to"][mineResult(g)]} ${nm(opp(g))} ${r[0]}–${r[1]}`};
+  $("opps").innerHTML=one?`${nm(P)} ${said([m0,m1].find(g=>REAL[g]))} on ${dayOf([m0,m1].find(g=>REAL[g]))}. One game left: ${nm(opp(left[0]))} on ${dayOf(left[0])}. Tap a result to see where we'd finish.`
+    :left.length?`${nm(P)} plays ${nm(opp(m0))} Thursday and ${nm(opp(m1))} Saturday. Tap a scenario to see what has to happen.`:`All group games are done.`;
   $("tbhint").innerHTML=`<b>Tiebreakers:</b> if only one team is level with us and one of us beat the other, that game decides it. Otherwise fewest goals allowed. We've allowed ${table()[P].GA} so far, so keep their score low.`;
+  sc=keep;
 }
 // An example of the wanted kind (in, tiebreaker, miss), as close as possible to "leaders win 2-1"
 function example(x,y,kind){
@@ -292,13 +313,13 @@ function example(x,y,kind){
     let lo=above+1,hi=lo+eq;
     if(eq==1&&h[other]){h[other]>0?hi=lo:lo=hi}
     if(!open.length)lo=hi=rank(table()).indexOf(P)+1;
-    if((hi<=4?"in":lo>4?"out":"tb")==kind){top=same;best=sc.map(v=>v.slice())}
+    if(kind[0]=="s"?rank(table()).indexOf(P)+1==+kind.slice(1):(hi<=4?"in":lo>4?"out":"tb")==kind){top=same;best=sc.map(v=>v.slice())}
   })(0,0);
-  sc=best||fresh();
+  sc=best||fresh();sc._ok=!!best;
 }
 function explain(kind){
   const r=table(), seed=rank(r).indexOf(P)+1;
-  if(kind=="in")return `Example: we're in as the #${seed} seed.`;
+  if(kind[0]=="s"||kind=="in")return `Example: we're in as the #${seed} seed.`;
   if(kind=="out")return `Example: we finish #${seed} and miss.`;
   const level=T.filter(t=>t!=P&&r[t].pts==r[P].pts);
   return `Example tiebreaker at ${r[P].pts} points. Goals allowed: us ${r[P].GA}, ${level.map(t=>nm(t)+" "+r[t].GA).join(", ")}. Level on goals allowed means goal difference decides. We'd be #${seed}, so ${seed<=4?"we're in":"we miss"}.`;
