@@ -31,6 +31,7 @@ tr.me td{background:rgba(156,77,204,.18)}
 tr.cut td{border-top:2px dashed var(--green)}
 .team{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px 0;text-align:left}
 .team.win{color:var(--green);font-weight:700}
+.exact-tie{color:var(--yel);border-left:3px solid currentColor;padding:4px 0 4px 12px;margin-bottom:12px}
 .game{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-size:15px}
 .game .r{text-align:right}.game .r .shirt{margin:0 0 0 10px}
 input{width:48px;height:44px;text-align:center;background:var(--sur2);color:var(--text);border:1px solid var(--line);border-radius:8px;font:24px 'Bebas Neue',Impact,sans-serif}
@@ -130,9 +131,26 @@ function h2h(a,b){
   GAMES.forEach(([p,q],i)=>{if(set(i))chk(p,q,+sc[i][0],+sc[i][1])});
   return v;
 }
+const pointGroupSize=(r,t)=>T.filter(u=>r[u].pts===r[t].pts).length;
+const byRules=(r,a,b)=>r[b].pts-r[a].pts||(pointGroupSize(r,a)===2?-h2h(a,b):0)||cmp(r[a],r[b]);
 function rank(r){
-  const n=t=>T.filter(u=>r[u].pts==r[t].pts).length;
-  return T.slice().sort((a,b)=>r[b].pts-r[a].pts||(n(a)==2?-h2h(a,b):0)||cmp(r[a],r[b])||a-b);
+  // Team number orders exact ties for display only; it is not a CCSA tiebreaker.
+  return T.slice().sort((a,b)=>byRules(r,a,b)||a-b);
+}
+function exactBracketTies(r,order){
+  if(!GAMES.every((g,i)=>set(i)))return "";
+  const notes=[];
+  for(let i=0;i<4;){
+    let j=i+1;
+    while(j<order.length&&byRules(r,order[i],order[j])===0)j++;
+    if(j>i+1){
+      const tied=order.slice(i,j);
+      const shown=tied.slice(0,4-i).map((t,k)=>NAME[t]+" as #"+(i+k+1)).join(", ");
+      notes.push('<p class="hint exact-tie"><b>Exact tie:</b> CCSA’s listed rules don’t separate '+tied.map(t=>NAME[t]).join(", ")+'. Showing '+shown+' for this scenario.</p>');
+    }
+    i=j;
+  }
+  return notes.join("");
 }
 
 // Every combination of open games. forced = {game:[allowed outcomes]}
@@ -295,7 +313,10 @@ function drawScenarios(){
 function example(x,y,kind){
   sc=fresh();
   const [m0,m1]=mine();
-  const mineScores=[[[2,1],[2,0]],[[1,1]],[[1,2],[0,2]]], own=[[m0,x],[m1,y]].filter(([g])=>!REAL[g]);
+  const own=[[m0,x],[m1,y]].filter(([g])=>!REAL[g]);
+  const mineScores=[[[2,1],[2,0]],[[1,1]],[[1,2],[0,2]]];
+  // Try wider losing margins last when illustrating a seed with one game left.
+  if(own.length===1&&kind[0]==="s")mineScores[2].push([0,3],[0,4]);
   const open=GAMES.map((g,i)=>i).filter(i=>i!=m0&&i!=m1&&!REAL[i]), SC=[[2,1],[1,1],[1,2],[2,0],[0,2]];
   const pts=Array(9).fill(0), h=Array(9).fill(0);
   const add=(a,b,v,k)=>{const o=oc(...v);pts[a]+=k*PTS[o];pts[b]+=k*PTS[4-o]};
@@ -331,7 +352,7 @@ function render(){
   const semis=[[order[0],order[3]],[order[1],order[2]]];
   const btn=(t,i,j)=>`<button class="team ${sf[i]===j?"win":""}" data-s="${i}" data-j="${j}"><span>${shirt(t)}${nm(t)}</span><span>${sf[i]===j?"✓":""}</span></button>`;
   const fin=semis.map((m,i)=>sf[i]===null?"Winner of semi "+(i+1):shirt(m[sf[i]])+nm(m[sf[i]]));
-  $("bracket").innerHTML=semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
+  $("bracket").innerHTML=exactBracketTies(r,order)+semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
 }
 function drawGames(){
   const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ")}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
