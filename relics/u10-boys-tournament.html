@@ -56,6 +56,7 @@ details.sc ul{margin:8px 0 8px 20px}details.sc li{margin-bottom:6px}
 .how{margin:8px 0 0 20px;font-size:15px}.how li{margin-bottom:8px}
 html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin-top:18px;font-size:15px;color:var(--mut)}.jump a{color:#64b5f6;text-decoration:underline;text-underline-offset:4px;font-weight:700;padding:8px 0}
 .live{color:#e63946;font-size:13px;font-weight:700;margin:-6px 0 10px}.live span{display:block;color:var(--mut);font-weight:400}.lv{font:28px "Bebas Neue",Impact,sans-serif;color:#e63946;min-width:60px;text-align:center}
+.lvc{display:flex;flex-direction:column;align-items:center;line-height:1.1}.lvt{color:#e63946;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.try{display:flex;align-items:center;justify-content:center;gap:8px;margin:-6px 0 14px;font-size:13px;color:var(--mut)}.try input{width:42px;height:38px;font-size:20px}
 </style>
 </head>
 <body>
@@ -372,9 +373,12 @@ function render(){
   $("bracket").innerHTML=exactBracketTies(r,order)+semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
 }
 function drawGames(){
-  const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ")}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
+  const boxes=(a,b,x,y,i)=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ");
+  const row=(a,b,x,y,i)=>(i!==null&&LIVE[i]&&!REAL[i])
+    ?`<div class="game"><div>${shirt(a)}${nm(a)}</div><div class="lvc"><span class="lvt">● Live</span><span class="lv">${LIVE[i][0]}–${LIVE[i][1]}</span></div><div class="r">${nm(b)}${shirt(b)}</div></div><div class="try"><span>Try a score</span>${boxes(a,b,x,y,i)}</div>`
+    :`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
-  $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)+(LIVE[i]&&!REAL[i]?`<p class="live">● Live now: ${NAME[GAMES[i][0]]} ${LIVE[i][0]}–${LIVE[i][1]} ${NAME[GAMES[i][1]]}<span>Not final. Boxes above are for trying your own scores.</span></p>`:"")).join(""))).join("");
+  $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
 }
 // Fill the other games so Purple lands in its most common spot for this pick,
 // staying as close as possible to "leaders win"
