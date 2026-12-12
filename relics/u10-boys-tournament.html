@@ -384,11 +384,11 @@ function render(){
   $("bracket").innerHTML=exactBracketTies(r,order)+semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
 }
 function drawGames(){
-  const boxes=(a,b,x,y,i)=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ");
+  const boxes=(a,b,x,y,i,sep=" ")=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(sep);
   const row=(a,b,x,y,i)=>(i!==null&&LIVE[i]&&!REAL[i])
     ?`<div class="lg"><span class="pill">● Live</span>
-        <div class="lg-row"><div class="side l">${shirt(a)}${nm(a)}</div><div class="big">${LIVE[i][0]}<i>–</i>${LIVE[i][1]}</div><div class="side r">${nm(b)}${shirt(b)}</div></div>
-        <div class="lg-try"><p>Try a different score</p><div class="bx">${boxes(a,b,x,y,i).replace(" ","<i>–</i>")}</div></div></div>`
+        <div class="lg-row"><div class="side l">${shirt(a)}<span>${nm(a)}</span></div><div class="big">${LIVE[i][0]}<i>–</i>${LIVE[i][1]}</div><div class="side r"><span>${nm(b)}</span>${shirt(b)}</div></div>
+        <div class="lg-try"><p>Try a different score</p><div class="bx">${boxes(a,b,x,y,i,"<i>–</i>")}</div></div></div>`
     :`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
   $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
