@@ -75,7 +75,7 @@ html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:ce
 <header><h1>U10 Boys Tournament</h1><div class="hint" style="margin:6px 0 0">CCSA Fall 2026 · Top 4 make the semifinals</div><nav class="jump" aria-label="Jump to a section">Jump to: <a href="#title">Scenarios</a><a href="#picture">Standings</a><a href="#sunday">Bracket</a></nav></header>
 <main>
 <h2 style="margin-top:32px;font-size:32px;text-align:center">Road to the Semifinals</h2>
-<p style="text-align:center;font-weight:700;margin-top:6px">Updated live during Saturday's games.</p>
+<p style="text-align:center;font-weight:700;margin-top:6px">Final standings. All group games are done.</p>
 <div class="pick"><label for="team">Pick your team</label><select id="team"></select><button class="reset" id="share">Copy link for this team</button>
 <ul class="how">
 <li>Choose your team color under <b>Pick your team</b>. The small number is the team number, so Purple<sup>4</sup> is Team 4.</li>
@@ -118,9 +118,9 @@ const DONE=[[5,3,0,4],[1,4,0,3],[7,8,3,1],[6,2,1,2]];
 const DAYS=[["Thursday, Dec 10 · Final",[0,1,2,3]],["Saturday, Dec 12",[4,5,6,7]]];
 const GAMES=[[2,5],[1,7],[3,4],[6,8],[2,4],[1,3],[6,7],[8,5]];
 // Real final scores go here after each game, in the order of GAMES, e.g. {2:[1,3]} = Grey 1, Purple 3
-const REAL={0:[1,2],1:[1,1],2:[0,3],3:[1,0],4:[1,2],5:[3,0],7:[2,0]};
+const REAL={0:[1,2],1:[1,1],2:[0,3],3:[1,0],4:[1,2],5:[3,0],6:[2,0],7:[2,0]};
 // Games in progress: shown in the scores, but scenarios still treat them as open. GAMES order, e.g. {7:[1,0]} = Red 1, White 0
-const LIVE={6:[2,0]};
+const LIVE={};
 // Default "leaders win 2-1" results, used to build examples
 const EXAMPLE={0:[2,1],1:[1,2],2:[2,1],3:[2,1],4:[1,2],5:[1,2],6:[1,2],7:[2,1]};
 let P=4;
