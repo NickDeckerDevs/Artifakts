@@ -55,13 +55,14 @@ details.sc ul{margin:8px 0 8px 20px}details.sc li{margin-bottom:6px}
 .pick .reset{margin-top:0}
 .how{margin:8px 0 0 20px;font-size:15px}.how li{margin-bottom:8px}
 html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin-top:18px;font-size:15px;color:var(--mut)}.jump a{color:#64b5f6;text-decoration:underline;text-underline-offset:4px;font-weight:700;padding:8px 0}
+.live{color:#e63946;font-size:13px;font-weight:700;margin:-6px 0 10px}
 </style>
 </head>
 <body>
 <header><h1>U10 Boys Tournament</h1><div class="hint" style="margin:6px 0 0">CCSA Fall 2026 · Top 4 make the semifinals</div><nav class="jump" aria-label="Jump to a section">Jump to: <a href="#title">Scenarios</a><a href="#picture">Standings</a><a href="#sunday">Bracket</a></nav></header>
 <main>
 <h2 style="margin-top:32px;font-size:32px;text-align:center">Road to the Semifinals</h2>
-<p style="text-align:center;font-weight:700;margin-top:6px">Updated with Thursday's results.</p>
+<p style="text-align:center;font-weight:700;margin-top:6px">Updated live during Saturday's games.</p>
 <div class="pick"><label for="team">Pick your team</label><select id="team"></select><button class="reset" id="share">Copy link for this team</button>
 <ul class="how">
 <li>Choose your team color under <b>Pick your team</b>. The small number is the team number, so Purple<sup>4</sup> is Team 4.</li>
@@ -103,13 +104,15 @@ const DONE=[[5,3,0,4],[1,4,0,3],[7,8,3,1],[6,2,1,2]];
 const DAYS=[["Thursday, Dec 10 · Final",[0,1,2,3]],["Saturday, Dec 12",[4,5,6,7]]];
 const GAMES=[[2,5],[1,7],[3,4],[6,8],[2,4],[1,3],[6,7],[8,5]];
 // Real final scores go here after each game, in the order of GAMES, e.g. {2:[1,3]} = Grey 1, Purple 3
-const REAL={0:[1,2],1:[1,1],2:[0,3],3:[1,0]};
+const REAL={0:[1,2],1:[1,1],2:[0,3],3:[1,0],4:[1,2]};
+// Games in progress: shown in the scores, but scenarios still treat them as open. GAMES order, e.g. {7:[1,0]} = Red 1, White 0
+const LIVE={7:[1,0]};
 // Default "leaders win 2-1" results, used to build examples
 const EXAMPLE={0:[2,1],1:[1,2],2:[2,1],3:[2,1],4:[1,2],5:[1,2],6:[1,2],7:[2,1]};
 let P=4;
 let sc, sel=null, sf=[null,null];
 const $=id=>document.getElementById(id);
-const fresh=()=>GAMES.map((g,i)=>REAL[i]?REAL[i].slice():["",""]);
+const fresh=()=>GAMES.map((g,i)=>REAL[i]?REAL[i].slice():LIVE[i]?LIVE[i].slice():["",""]);
 const set=i=>sc[i][0]!==""&&sc[i][1]!=="";
 const oc=(a,b)=>a>b?(b==0?0:1):a<b?(a==0?4:3):2;
 const PTS=[5,4,2,0,0];
@@ -283,11 +286,20 @@ const KINDS={in:"See us get in",tb:"See a tiebreaker",out:"See us miss"};
 function drawScenarios(){
   const keep=sc, [m0,m1]=mine(), groups={};
   const left=[m0,m1].filter(g=>!REAL[g]), one=left.length==1;
+  const said=g=>{const r=GAMES[g][0]==P?REAL[g]:[REAL[g][1],REAL[g][0]];return `${["beat","tied","lost to"][mineResult(g)]} ${nm(opp(g))} ${r[0]}–${r[1]}`};
   const dayOf=g=>g<4?"Thursday":"Saturday";
   for(let x=0;x<3;x++)for(let y=0;y<3;y++){
     if(REAL[m0]&&mineResult(m0)!=x||REAL[m1]&&mineResult(m1)!=y)continue;
     const a=analyse(x,y), key=one?"S"+(REAL[m0]?y:x):[x,y].sort().join("");
     (groups[key]??=[]).push({x,y,a,s:score(a.combos),i:share(a.combos,2)});
+  }
+  if(!left.length){
+    const x=mineResult(m0),y=mineResult(m1),a=groups[Object.keys(groups)[0]][0].a,[v,c]=verdict(a.combos);
+    $("scen").innerHTML=`<details class="sc" open><summary><span>Group play finished</span><span class="tag" style="color:${c}">${v}</span></summary><div class="body">${explainCard(x,y,a).replace("We're in no matter what","We're in")}</div></details>`;
+    $("title").textContent="Your Team's Scenarios";
+    $("opps").innerHTML=`${nm(P)} ${[m0,m1].map(g=>said(g)).join(" and ")}.`;
+    $("tbhint").innerHTML="";
+    sc=keep;return;
   }
   const TT=one?{S0:`If we win ${dayOf(left[0])}`,S1:`If we tie ${dayOf(left[0])}`,S2:`If we lose ${dayOf(left[0])}`}:TYPES;
   const keys=(one?["S2","S1","S0"]:ORDER).filter(k=>groups[k]);
@@ -303,7 +315,6 @@ function drawScenarios(){
   const group=(k,dir)=>`<h3 class="gt">${TT[k]}</h3>`+groups[k].sort((p,q)=>dir*(p.s-q.s)).map(card).join("");
   $("scen").innerHTML=strong.map(k=>group(k,1)).join("")+(weak.length?`<h2>${strong.length?"Long shots":"What it would take"}</h2>`+weak.map(k=>group(k,-1)).join(""):"");
   $("title").textContent="Your Team's Scenarios";
-  const said=g=>{const r=GAMES[g][0]==P?REAL[g]:[REAL[g][1],REAL[g][0]];return `${["beat","tied","lost to"][mineResult(g)]} ${nm(opp(g))} ${r[0]}–${r[1]}`};
   $("opps").innerHTML=one?`${nm(P)} ${said([m0,m1].find(g=>REAL[g]))} on ${dayOf([m0,m1].find(g=>REAL[g]))}. One game left: ${nm(opp(left[0]))} on ${dayOf(left[0])}. Tap a result to see where we'd finish.`
     :left.length?`${nm(P)} plays ${nm(opp(m0))} Thursday and ${nm(opp(m1))} Saturday. Tap a scenario to see what has to happen.`:`All group games are done.`;
   $("tbhint").innerHTML=`<b>Tiebreakers:</b> if only one team is level with us and one of us beat the other, that game decides it. Otherwise fewest goals allowed. We've allowed ${table()[P].GA} so far, so keep their score low.`;
@@ -311,7 +322,7 @@ function drawScenarios(){
 }
 // An example of the wanted kind (in, tiebreaker, miss), as close as possible to "leaders win 2-1"
 function example(x,y,kind){
-  sc=fresh();
+  sc=GAMES.map((g,i)=>REAL[i]?REAL[i].slice():["",""]);
   const [m0,m1]=mine();
   const own=[[m0,x],[m1,y]].filter(([g])=>!REAL[g]);
   const mineScores=[[[2,1],[2,0]],[[1,1]],[[1,2],[0,2]]];
@@ -347,7 +358,7 @@ function explain(kind){
 }
 function render(){
   const r=table(), order=rank(r);
-  $("showing").innerHTML=sel!==null?explain(sel)+" Other games are one possible way it could happen.":GAMES.some((g,i)=>set(i)&&!REAL[i])?"Using the scores entered below.":"Results so far.";
+  $("showing").innerHTML=sel!==null?explain(sel)+" Other games are one possible way it could happen.":GAMES.some((g,i)=>set(i)&&!REAL[i]&&!(LIVE[i]&&sc[i]+""==LIVE[i]+""))?"Using the scores entered below.":Object.keys(LIVE).some(i=>!REAL[i])?"Results so far, including live scores from games still being played.":"Results so far.";
   $("stand").innerHTML=order.map((t,i)=>{const s=r[t];return `<tr class="${t==P?"me":""} ${i==4?"cut":""}"><td>${shirt(t)}${nm(t)}</td><td>${s.W}</td><td>${s.D}</td><td>${s.L}</td><td>${s.GA}</td><td><b>${s.pts}</b></td></tr>`}).join("");
   const semis=[[order[0],order[3]],[order[1],order[2]]];
   const btn=(t,i,j)=>`<button class="team ${sf[i]===j?"win":""}" data-s="${i}" data-j="${j}"><span>${shirt(t)}${nm(t)}</span><span>${sf[i]===j?"✓":""}</span></button>`;
@@ -357,7 +368,7 @@ function render(){
 function drawGames(){
   const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ")}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
-  $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
+  $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)+(LIVE[i]&&!REAL[i]?`<p class="live">● Live score, not final</p>`:"")).join(""))).join("");
 }
 // Fill the other games so Purple lands in its most common spot for this pick,
 // staying as close as possible to "leaders win"
