@@ -385,7 +385,7 @@ function render(){
   $("bracket").innerHTML=exactBracketTies(r,order)+semis.map((m,i)=>`<div class="card"><h3>Semifinal ${i+1} · 10:30 AM</h3>${m.map((t,j)=>btn(t,i,j)).join("")}</div>`).join("")+`<div class="card" style="border-color:var(--yel)"><h3 style="color:var(--yel)">Final · 1:15 PM</h3><div class="team">${fin[0]}</div><div class="team">${fin[1]}</div></div>`;
 }
 function drawGames(){
-  const boxes=(a,b,x,y,i,sep=" ")=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(sep);
+  const boxes=(a,b,x,y,i,sep=" ")=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="${i!==null&&LIVE[i]&&!REAL[i]?LIVE[i][k]:0}" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(sep);
   const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`+(i!==null&&LIVE[i]&&!REAL[i]?`<p class="lvline">● LIVE ${LIVE[i][0]}–${LIVE[i][1]}</p>`:"");
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
   $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
@@ -406,7 +406,7 @@ function typical(s){
 }
 function reset(){sc=fresh();sel=null;sf=[null,null];drawGames();drawScenarios();sc=fresh();render();drawGrid()}
 $("scen").addEventListener("click",e=>{const d=e.target.dataset;if(d.k===undefined)return;sf=[null,null];sel=d.k;example(+d.x,+d.y,d.k);drawGames();render();$("picture").scrollIntoView&&$("picture").scrollIntoView({behavior:"smooth"})});
-$("games").addEventListener("input",e=>{const d=e.target.dataset;if(d.g===undefined)return;const v=e.target.value;sc[d.g][d.k]=v===""?"":Math.max(0,Math.floor(+v));sel=null;sf=[null,null];drawScenarios();render()});
+$("games").addEventListener("input",e=>{const d=e.target.dataset;if(d.g===undefined)return;const v=e.target.value,lo=LIVE[d.g]&&!REAL[d.g]?LIVE[d.g][d.k]:0;sc[d.g][d.k]=v===""?"":Math.max(lo,Math.floor(+v));if(v!==""&&+v<lo)e.target.value=lo;sel=null;sf=[null,null];drawScenarios();render()});
 $("bracket").addEventListener("click",e=>{const o=e.target.closest("[data-s]");if(!o)return;sf[o.dataset.s]=+o.dataset.j;render()});
 $("reset").onclick=()=>{reset();window.scrollTo({top:0,behavior:"smooth"})};
 let all;
