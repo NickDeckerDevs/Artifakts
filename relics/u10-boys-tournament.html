@@ -68,6 +68,7 @@ html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:ce
 .lg-try{margin:20px auto 0;padding-top:18px;border-top:1px dashed var(--line);max-width:260px}
 .lg-try p{font-size:13px;color:var(--mut);margin-bottom:10px}
 .bx{display:flex;justify-content:center;align-items:center}
+.lvline{text-align:center;color:#e63946;font-size:14px;font-weight:700;letter-spacing:.5px;margin:-8px 0 12px}
 </style>
 </head>
 <body>
@@ -385,11 +386,7 @@ function render(){
 }
 function drawGames(){
   const boxes=(a,b,x,y,i,sep=" ")=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(sep);
-  const row=(a,b,x,y,i)=>(i!==null&&LIVE[i]&&!REAL[i])
-    ?`<div class="lg"><span class="pill">● Live</span>
-        <div class="lg-row"><div class="side l">${shirt(a)}<span>${nm(a)}</span></div><div class="big">${LIVE[i][0]}<i>–</i>${LIVE[i][1]}</div><div class="side r"><span>${nm(b)}</span>${shirt(b)}</div></div>
-        <div class="lg-try"><div class="bx">${boxes(a,b,x,y,i,"<i>–</i>")}</div></div></div>`
-    :`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
+  const row=(a,b,x,y,i)=>`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`+(i!==null&&LIVE[i]&&!REAL[i]?`<p class="lvline">● LIVE ${LIVE[i][0]}–${LIVE[i][1]}</p>`:"");
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
   $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
 }
