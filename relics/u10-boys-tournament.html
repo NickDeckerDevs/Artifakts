@@ -171,11 +171,15 @@ function exactBracketTies(r,order){
 }
 
 // Every combination of open games. forced = {game:[allowed outcomes]}
+// A game in progress can't end in a shutout for the team that has already conceded
+const can=(i,o)=>!(LIVE[i]&&!REAL[i]&&(o==4&&LIVE[i][0]>0||o==0&&LIVE[i][1]>0));
+// Example scores for game i: live games start from the live score
+const grid=i=>{const [p,q]=LIVE[i]&&!REAL[i]?LIVE[i]:[0,0],r=[];for(let x=p;x<=p+3;x++)for(let y=q;y<=q+3;y++)r.push([x,y]);return r.sort((u,v)=>u[0]+u[1]-v[0]-v[1])};
 function simulate(forced={}){
   const pts=Array(9).fill(0), h=Array.from({length:9},()=>Array(9).fill(0));
   const play=(a,b,o,k)=>{pts[a]+=k*PTS[o];pts[b]+=k*PTS[4-o];h[a][b]=k>0?Math.sign(2-o):0;h[b][a]=-h[a][b]};
   DONE.forEach(([a,b,x,y])=>play(a,b,oc(x,y),1));
-  const list=GAMES.map((g,i)=>REAL[i]?[oc(...REAL[i])]:forced[i]||[0,1,2,3,4]);
+  const list=GAMES.map((g,i)=>REAL[i]?[oc(...REAL[i])]:(forced[i]||[0,1,2,3,4]).filter(o=>can(i,o)));
   const st=Array.from({length:9},()=>({n:0,in:0,tb:0,pos:Array(9).fill(0)}));
   (function go(i){
     if(i<8){const [a,b]=GAMES[i];for(const o of list[i]){play(a,b,o,1);go(i+1);play(a,b,o,-1)}return}
@@ -213,7 +217,7 @@ function analyse(x,y){
   const order=[m0,m1,...others], full=GAMES.every((g,i)=>REAL[i]);
   (function go(n){
     if(n<order.length){const i=order[n],[a,b]=GAMES[i];
-      for(const o of (n<2?opts(i):[0,1,2,3,4])){cur[i]=o;play(a,b,o,1);go(n+1);play(a,b,o,-1)}return}
+      for(const o of (n<2?opts(i):[0,1,2,3,4]).filter(o=>can(i,o))){cur[i]=o;play(a,b,o,1);go(n+1);play(a,b,o,-1)}return}
     let above=0,eq=0,other=0;
     for(const u of T){if(u==P)continue;if(pts[u]>pts[P])above++;else if(pts[u]==pts[P]){eq++;other=u}}
     let lo=above+1,hi=lo+eq;
@@ -324,7 +328,7 @@ function drawScenarios(){
     let btns;
     if(has.in==1){ // already in: show each seed we can reach
       btns=[1,2,3,4].filter(p=>a.combos.some(k=>k.lo<=p&&p<=k.hi)).filter(p=>{example(x,y,"s"+p);return sc._ok}).map(p=>`<button data-x="${x}" data-y="${y}" data-k="s${p}">See us as the #${p} seed</button>`);
-    }else btns=Object.keys(KINDS).filter(k=>has[k]>0).map(k=>`<button data-x="${x}" data-y="${y}" data-k="${k}">${KINDS[k]}</button>`);
+    }else btns=Object.keys(KINDS).filter(k=>has[k]>0).filter(k=>{example(x,y,k);return sc._ok}).map(k=>`<button data-x="${x}" data-y="${y}" data-k="${k}">${KINDS[k]}</button>`);
     return `<details class="sc"><summary><span>${line}</span><span class="tag" style="color:${c}">${v}</span></summary><div class="body">${explainCard(x,y,a)}<div class="ex">${btns.join("")}</div></div></details>`};
   const group=(k,dir)=>`<h3 class="gt">${TT[k]}</h3>`+groups[k].sort((p,q)=>dir*(p.s-q.s)).map(card).join("");
   $("scen").innerHTML=strong.map(k=>group(k,1)).join("")+(weak.length?`<h2>${strong.length?"Long shots":"What it would take"}</h2>`+weak.map(k=>group(k,-1)).join(""):"");
@@ -350,9 +354,9 @@ function example(x,y,kind){
   GAMES.forEach(([a,b],i)=>{if(set(i)){add(a,b,sc[i],1);meet(a,b,+sc[i][0],+sc[i][1])}});
   let best=null,top=-1e9;
   (function go(n,same){
-    if(n<own.length){const [g,w]=own[n],[a,b]=GAMES[g];mineScores[w].forEach((v,k)=>{const f=a==P?v:[v[1],v[0]];sc[g]=f;add(a,b,f,1);meet(a,b,...f);go(n+1,same-100*k);add(a,b,f,-1)});return}
+    if(n<own.length){const [g,w]=own[n],[a,b]=GAMES[g];(LIVE[g]?grid(g).filter(v=>res(g,w).includes(oc(...v))).map(v=>a==P?v:[v[1],v[0]]):mineScores[w]).forEach((v,k)=>{const f=a==P?v:[v[1],v[0]];sc[g]=f;add(a,b,f,1);meet(a,b,...f);go(n+1,same-100*k);add(a,b,f,-1)});return}
     n-=own.length;
-    if(n<open.length){const g=open[n],[a,b]=GAMES[g];for(const v of SC){sc[g]=v;add(a,b,v,1);go(n+own.length+1,same+(v+""==EXAMPLE[g]+""));add(a,b,v,-1)}return}
+    if(n<open.length){const g=open[n],[a,b]=GAMES[g];for(const v of (LIVE[g]?grid(g):SC)){sc[g]=v;add(a,b,v,1);go(n+own.length+1,same+(v+""==EXAMPLE[g]+""));add(a,b,v,-1)}return}
     if(same<=top)return;
     let above=0,eq=0,other=0;
     for(const u of T){if(u==P)continue;if(pts[u]>pts[P])above++;else if(pts[u]==pts[P]){eq++;other=u}}
