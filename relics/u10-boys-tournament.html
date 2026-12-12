@@ -56,7 +56,18 @@ details.sc ul{margin:8px 0 8px 20px}details.sc li{margin-bottom:6px}
 .how{margin:8px 0 0 20px;font-size:15px}.how li{margin-bottom:8px}
 html{scroll-behavior:smooth}.jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin-top:18px;font-size:15px;color:var(--mut)}.jump a{color:#64b5f6;text-decoration:underline;text-underline-offset:4px;font-weight:700;padding:8px 0}
 .live{color:#e63946;font-size:13px;font-weight:700;margin:-6px 0 10px}.live span{display:block;color:var(--mut);font-weight:400}.lv{font:28px "Bebas Neue",Impact,sans-serif;color:#e63946;min-width:60px;text-align:center}
-.lvc{display:flex;flex-direction:column;align-items:center;line-height:1.1}.lvt{color:#e63946;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.try{display:flex;align-items:center;justify-content:center;gap:8px;margin:-6px 0 14px;font-size:13px;color:var(--mut)}.try input{width:42px;height:38px;font-size:20px}
+.lg{border-top:1px solid var(--line);padding:22px 0 24px;text-align:center}
+.pill{display:inline-block;background:rgba(230,57,70,.15);color:#e63946;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.lg-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:14px}
+.lg .side{display:flex;align-items:center;font-size:15px;font-weight:500}
+.lg .side.l{justify-content:flex-end}
+.lg .side.r{justify-content:flex-start}
+.lg .side.r .shirt{margin:0 0 0 10px}
+.big{font:44px/1 'Bebas Neue',Impact,sans-serif;color:var(--text);letter-spacing:2px}
+.big i,.bx i{font-style:normal;color:var(--mut);margin:0 8px}
+.lg-try{margin:20px auto 0;padding-top:18px;border-top:1px dashed var(--line);max-width:260px}
+.lg-try p{font-size:13px;color:var(--mut);margin-bottom:10px}
+.bx{display:flex;justify-content:center;align-items:center}
 </style>
 </head>
 <body>
@@ -375,7 +386,9 @@ function render(){
 function drawGames(){
   const boxes=(a,b,x,y,i)=>[x,y].map((v,k)=>`<input type="number" inputmode="numeric" min="0" value="${v}" aria-label="${NAME[k?b:a]} goals" ${i===null||REAL[i]?"disabled":`data-g="${i}" data-k="${k}"`}>`).join(" ");
   const row=(a,b,x,y,i)=>(i!==null&&LIVE[i]&&!REAL[i])
-    ?`<div class="game"><div>${shirt(a)}${nm(a)}</div><div class="lvc"><span class="lvt">● Live</span><span class="lv">${LIVE[i][0]}–${LIVE[i][1]}</span></div><div class="r">${nm(b)}${shirt(b)}</div></div><div class="try"><span>Try a score</span>${boxes(a,b,x,y,i)}</div>`
+    ?`<div class="lg"><span class="pill">● Live</span>
+        <div class="lg-row"><div class="side l">${shirt(a)}${nm(a)}</div><div class="big">${LIVE[i][0]}<i>–</i>${LIVE[i][1]}</div><div class="side r">${nm(b)}${shirt(b)}</div></div>
+        <div class="lg-try"><p>Try a different score</p><div class="bx">${boxes(a,b,x,y,i).replace(" ","<i>–</i>")}</div></div></div>`
     :`<div class="game"><div>${shirt(a)}${nm(a)}</div><div>${boxes(a,b,x,y,i)}</div><div class="r">${nm(b)}${shirt(b)}</div></div>`;
   const card=(d,h)=>`<div class="card"><h3>${d}</h3>${h}</div>`;
   $("games").innerHTML=card("Saturday, Dec 5 · Final",DONE.map(g=>row(...g,null)).join(""))+DAYS.map(([d,ids])=>card(d,ids.map(i=>row(...GAMES[i],...sc[i],i)).join(""))).join("");
