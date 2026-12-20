@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Where I'm at with the roster</title>
+<meta name="claude:search" content="A phone-first roster page for a youth soccer squad. Players are listed under invite to team, invitation pending tryout, callbacks that could make team, and academy, each with positions and the coach's own notes, plus small marks for All-Stars and rec team color. Callback players show as reversed dark rows in the full list. Tabs switch between all players, players on the team, and callbacks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#5a6b82,#9fb0c6);
+--sky:light-dark(#4fb3e8,#173a5c);--line:light-dark(#dfe7f0,#22344f);
+--g:#1fa45a;--y:#e9b815;--o:#ff7a1a;--n:light-dark(#b7c3d2,#4a5d78);--star:light-dark(#c98a00,#f2c230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--sky);padding:24px 0 16px}
+header h1{font-size:clamp(32px,8vw,46px)}
+header p{margin:10px 0 18px;max-width:34em}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.figs a{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px}
+.figs b{font:700 clamp(34px,9vw,48px)/1 Outfit,sans-serif}
+.figs span{font-size:14px;line-height:1.25}
+a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.key{margin:12px 0 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:6px}
+main{padding-block:4px 40px}
+section{padding-block:24px 8px}
+h2{font-size:26px;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:3px solid var(--n)}
+.g h2,.p h2{border-color:var(--g)}#open h2{border-color:var(--y)}
+h3{font-size:17px;margin:18px 0 0;color:var(--mute);font-weight:600}
+.pl{padding:14px 0 14px 12px;border-bottom:1px solid var(--line);border-left:4px solid var(--n);margin-top:8px}
+.pl.g,.pl.p{border-left-color:var(--g)}.pl.y{border-left-color:var(--y)}.pl.o{border-left-color:var(--o)}
+.pl .top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.pl b{font-weight:600;font-size:17px}
+.star{color:var(--star);font-size:15px;line-height:1}
+.sw{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none;border:1px solid light-dark(#10223a55,#ffffff66)}
+.ps{font-size:14px;color:var(--mute)}
+.cbt{font-size:13px;font-weight:600;padding:0 7px;border-radius:6px;border:1px solid currentColor;line-height:1.5}
+header .cbline{margin:-8px 0 18px;font-weight:500}
+.pl p{margin:6px 0 0;font-size:15px;line-height:1.55}
+.all .pl.cb{background:var(--ink);color:var(--bg);padding-right:12px;border-bottom-color:transparent;border-radius:0 8px 8px 0}
+.all .pl.cb .ps{color:light-dark(#c7d3e2,#3a4d66)}
+.all .pl.cb .star{color:#f2c230}
+.all .pl.cb .sw{border-color:light-dark(#ffffff88,#10223a88)}
+.fbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button{min-height:50px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:600 16px Inter,sans-serif;cursor:pointer;padding:0 4px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--o);outline-offset:-3px}
+.sub{margin:8px 0 0;font-style:italic;color:var(--mute);font-size:15px}
+.empty{padding:24px 0;color:var(--mute)}
+html{scroll-padding-top:120px}
+footer{padding-block:12px 32px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Dukes FC U10 Boys</h1>
+<div class="key"><span><span class="star">★</span>All-Star</span><span><i class="sw" style="background:#1d3b8f"></i>Rec team</span></div>
+</div>
+</header>
+<div class="fbar"><div class="wrap tabs" role="tablist" aria-label="Players">
+<button type="button" role="tab" id="tab-all" data-v="all" aria-selected="true">All Players</button>
+<button type="button" role="tab" id="tab-picked" data-v="picked" aria-selected="false">On the Team</button>
+<button type="button" role="tab" id="tab-back" data-v="back" aria-selected="false">Callbacks</button>
+</div></div>
+<main class="wrap" id="tiers"></main>
+<script>
+{
+// Rec team colors only.
+const TM={'dark blue':'#1d3b8f','light blue':'#7cc4f0',green:'#2e9b4a',purple:'#6b3fa0',red:'#d0312d',white:'#ffffff'};
+// t: g team must have, p must have needs to try out, y tier 1, o tier 2, a academy. tm: prior team. ps: positions.
+const P=[
+{nm:'Jaaziel Gonzalez',t:'g',as:1,tm:'excel',ac:1,ps:['Midfield','Wing','ST'],note:'Kid can hit a free kick and place the ball excatly on the player. Family is bought into futbol and wants him to be successful with a coach that coaches, not just going through the motions'},
+{nm:'Dylan Rodriguez Vasco',t:'g',as:1,tm:'excel',ps:['Midfield','Wing','ST'],note:"I've seen him tryout for different things over the past few seasons and he has progressed really far. He operates at full speed and intensity"},
+{nm:'Felix Mendoza',t:'g',as:1,tm:'excel',ac:1,ps:['DEF','ST','Midfield'],note:"excellent ball skills, plays indoor futsul. Excellent defender but wants to play other positions. has had a weak shot for a while and is finally getting power into his passes and shots. Listens so well and loves the game. one of jayce's best friends"},
+{nm:'Leonardo Tovar',t:'g',tm:'dark blue',ps:['Wing'],note:'One of the better rec kids on the dark blue team. Needs pointed in the right direction and will be successul'},
+{nm:'Jayce Decker',t:'g',as:1,tm:'purple',ac:1,ps:['CM','Wing'],note:'I trust him to lead team from CM. Is a defender that can go on runs and create problems for other team. Has played CM / Defender position and plays full field. Has problems getting knocked down. Has problems following up on a second effort, missed tackle he may not pursue the second time. Has lacked confidence to play offense unless on special occasions.'},
+{nm:'Anthony Martinez Peraza',t:'g',as:1,tm:'excel',ac:1,ps:['ST'],note:'8 years old, small, but he can play the game and loves it. driblles a bit too much, but that is easy to fix'},
+{nm:'Cameron Richardson',t:'g',as:1,tm:'purple',ac:1,ps:['Wing','ST'],note:"coached 2 seasons, I mostly left him alone this season except small tweaks I wanted him to learn to get him better shot power. Is becoming a much better teammate and will thrive with a team of kids that care and are motivated. One of Jayce's best friends"},
+{nm:'Enzo Cartelli',t:'g',as:1,tm:'green',ps:['Wing','Midfield'],note:'First year. so fast. kid has played competitive baseball. mom says he is lazy with training and she has to bribe him. I think futbool is the right outlet for him. this kid is an easy backup that can come in and be dangerous wiht the right training'},
+{nm:'Xam Morales Figueredo',t:'g',as:1,tm:'excel',ac:1,ps:['ST','Wing'],note:'great all around player, excellent ball skills. Not sure if he has ever played on a team, excel really just has scrimmages. Needs to understand teamwork and being a better teammate. Needs to learn how to pass instead of dribbling in circles.'},
+{nm:'Darren Herrera Albeal',cb:1,t:'p',as:1,tm:'excel',ac:1,ps:['CM','Wing'],note:'Amazing midfielder. Same level as Jayce, they have different strengths. I think I trust him to lead team from CM'},
+{nm:'Elliot Nunez',cb:1,t:'p',as:1,tm:'dark blue',ps:['GK','DEF'],note:"Goalkeeper - first year. He is my first choice at GK. He communicates. He understands what he needs. He sets up walls. This kid has gone full into the sport. Fell in love with futbol during the world cup and doesn't care about baseball anymore. This kid is going to be a top keeper in my opinion. Father would be a great assistant coach. His mentality matches 100% mine, however he has multiple kids and time is limited"},
+{nm:'John Caputa',cb:1,t:'p',as:1,tm:'green',ps:['DEF','Midfield','GK'],note:'Plays all over the field. Has always been one of the best kids on any of his rec teams. He loves the game, he tries really hard. He is a kid I could put anywhere as a sub and do well'},
+{nm:'Christopher Paret',cb:1,t:'y',tm:'rec',ps:['DEF','Midfield'],note:'He is a bigger boy, strong, fearless. great shot and physical'},
+{nm:'Dominic Lantigua',cb:1,t:'y',tm:'green',ps:['DEF','Wing'],note:'Big kid, just went through growth spurt so he is learning his new body. Just a raw kid that needs pointed in the right direction. Great communicator and could eventually be a real force to be reckoned with. Scholarship candidate'},
+{nm:'Jethaniel Garcia',cb:1,t:'y',tm:'green',ps:['DEF','GK'],note:'He takes the game seriously. Left footer. dad plays semi pro goalie. he can play goalie and defense. knows how to mark players. Tackles well. Lacks the speed of other kids but positions correctly to make up for it. Father would be a great assistant coach, but owns a business and plays in leagues so his time is limited as well'},
+{nm:'Abel Dailey',cb:1,t:'y',tm:'purple',ps:['DEF','Midfield'],note:"Plays well, needs confidence and needs unlocked. He's a project. Noah's brother. When he is on I trust him with the whole game. When he is off, I gotta pull him out immediately, because I don't want him to crash out"},
+{nm:'Ethan Gonzalez',cb:1,t:'o',tm:'purple',ps:['DEF','ST'],note:'Excellent defender. Big kid. Lacks the speed but gives his all on the field. Was a shut down defender on my team, no fear. With the right training he can play anywhere on the field. Loves the game and is all in'},
+{nm:'Noah Garrett',cb:1,t:'o',tm:'dark blue',ps:['DEF','Wing'],note:"brand new. I don't know if he knows how to play soccer but he is super physical and would be an amazing defender if we could get him to understand what a foul is. Needs basic training and pointed in the right direction. He can be super dangerous - just needs help to realize his potential"},
+{nm:'Alexander Amato',cb:1,t:'a',tm:'rec',note:'8 years old, great goalie, his dad is hard on him, but he really wants to play goalie and is committed'},
+{nm:'Theo Araujo',cb:1,t:'a',tm:'dark blue',note:'I coached him 1st season as assistant. Small. great ball control, needs to learn when to pass instead of playing with the ball so much, lacks strength'},
+{nm:'Allan Lopez',cb:1,t:'a',note:'I am not sure I know who this is'},
+{nm:'Luis Delgado Prado',cb:1,t:'a',tm:'light blue',note:'I coached him 1st season as assistant. He loves the game, needs a coach to put the time in with him and will be a future club addition.'},
+{nm:'Bryce',cb:1,t:'a'},
+{nm:'Jaiden Wilson',cb:1,t:'a',tm:'red',ac:1,note:'I need a better look but he comes off as a bit soft and lacks confidence'},
+{nm:"Aiden O'Donnell",cb:1,t:'a',tm:'rec',note:"Aiden is a kid i've watched grow over the past seasons. Needs the right coach to take to the next level. Has played indoor. Is a bit soft on the physical side. great chemistry with Connor. knows i'm the right coach for his kid"},
+{nm:'Connor McDonald',cb:1,t:'a',tm:'white',note:"Great chemistry with Aiden. a bit soft. needs the right coach. mom was an assistant coach, knows i'm the right coach for his kid"},
+{nm:'Liam Clark',cb:1,t:'a',tm:'purple',note:"great defender, can be scared of the ball / physicalness at times. Needs someone to work with him. Parents know i'm the right coach for him. He can play all over the place but we need to work on basics with him"},
+{nm:'Sebastian Lorenzo',t:'a',note:"Never played team sport. He can dribble and decent shooting. This kid can do well with the right coach. One of Jayce's best friends"},
+{nm:'Marvon',t:'a',tm:'red',note:'Big kid. Never had a coach work with him. He needs work on all the basics and understanding the way to play, despite all of this, he is a feared defender in rec. His size and leg strength has kept him up but his training has held him back. Needs to get teh basics down and learn the game the way we want to play it before he can be a contributor'},
+{nm:'Carter Surface',t:'a',tm:'red',note:'Assistant Coach step son. This may not be for him. Going to have to drag him through it'},
+{nm:'Colton Bainbridge',t:'a',tm:'purple',note:"He has on and off days. I haven't figured it out. He can be a major contributor in games and then have zero interest. all his family has played soccer and this kid probably has the least amount of talent of all of them. We will see"}
+];
+const T=[
+{t:'g',k:'invite',h:'Invite To Team'},
+{t:'p',k:'pending',h:'Invitation to team pending tryout',d:'I believe these players would be above any of the callbacks, but I could be wrong'},
+{k:'open',h:'Callbacks that could make team',sub:[{t:'y'},{t:'o'}]},
+{t:'a',k:'academy',h:'Academy'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const item=p=>{const c=TM[p.tm];return `<div class="pl ${p.t}${p.cb?' cb':''}"><div class="top"><b>${esc(p.nm)}</b>${p.as?'<span class="star" aria-label="All-Star" title="All-Star">★</span>':''}${c?`<i class="sw" style="background:${c}" aria-label="${esc(p.tm)} rec team" title="${esc(p.tm)}"></i>`:''}${p.ps&&p.t!=='a'?`<span class="ps">${p.ps.map(esc).join(' · ')}</span>`:''}</div>${p.note?`<p>${esc(p.note)}</p>`:''}</div>`};
+let f='all';
+const ok=p=>f==='all'||(f==='picked'?(p.t==='g'||p.t==='p'):p.cb);
+const list=t=>P.filter(p=>p.t===t&&ok(p)).map(item).join('');
+const draw=()=>{
+ const m=document.getElementById('tiers');m.classList.toggle('all',f==='all');
+ m.innerHTML=T.map(x=>{const body=x.sub?x.sub.map(u=>list(u.t)).join(''):list(x.t);return body?`<section class="${x.t??''}" id="${x.k}"><h2>${x.h}</h2>${x.d?`<p class="sub">${x.d}</p>`:''}${body}</section>`:''}).join('');
+};
+const tabs=[...document.querySelectorAll('.tabs button')];
+tabs.forEach(b=>b.addEventListener('click',()=>{f=b.dataset.v;tabs.forEach(x=>x.setAttribute('aria-selected',x===b));draw();const top=document.querySelector('.fbar').offsetTop;if(scrollY>top)scrollTo({top})}));
+draw();
+addEventListener('claude:export',e=>e.detail.setRows('#tiers',P.map(p=>({Player:p.nm,Group:{g:'Invite To Team',p:'Invitation to team pending tryout',y:'Callbacks that could make team (yellow)',o:'Callbacks that could make team (orange)',a:'Academy'}[p.t],'All-Star':p.as?'Yes':'','At callback':p.cb?'Yes':'','Rec team':TM[p.tm]?p.tm:'',Positions:p.t!=='a'&&p.ps?p.ps.join(', '):'',Notes:p.note||''}))));
+}
+</script>
+</body>
+</html>
