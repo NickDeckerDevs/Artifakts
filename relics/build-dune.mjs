@@ -30,15 +30,17 @@ const books = section.split(/^### /m).slice(1).map((block) => {
   if (!len) fail(`"${t}" has Length: ${f.Length}. Write it like 21h 02m.`);
   if (!/^(\d+|spans)$/.test(f['Story order'])) fail(`"${t}" needs a number or "spans" for Story order.`);
   if (!/^\d+$/.test(f['Written order'])) fail(`"${t}" needs a number for Written order.`);
+  if (f['Gift priority'] && !/^\d+$/.test(f['Gift priority'])) fail(`"${t}" needs a number for Gift priority.`);
   if (!prose.length) fail(`"${t}" has no summary.`);
   return {
     title: t, owned: /^yes$/i.test(f.Owned), series: f.Series, author: f.Author, narrator: f.Narrator,
     length: f.Length, minutes: len[1] * 60 + +len[2], asin: f.ASIN,
     story: f['Story order'] === 'spans' ? null : +f['Story order'], written: +f['Written order'],
+    gift: f['Gift priority'] ? +f['Gift priority'] : null,
     year: +f.Published, when: f.When, scene: f.Scene, summary: prose.join(' '),
   };
 });
-for (const k of ['story', 'written', 'asin']) {
+for (const k of ['story', 'written', 'gift', 'asin']) {
   const seen = new Map();
   for (const b of books) {
     if (b[k] === null) continue;
@@ -48,7 +50,7 @@ for (const k of ['story', 'written', 'asin']) {
 }
 
 const time = (l) => { const m = l.reduce((a, b) => a + b.minutes, 0); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
-const own = books.filter((b) => b.owned), miss = books.filter((b) => !b.owned);
+const own = books.filter((b) => b.owned), miss = books.filter((b) => !b.owned).sort((a, b) => (a.gift ?? 1e3 + a.written) - (b.gift ?? 1e3 + b.written));
 const list = (l, u) => l.length ? l.map((b) => `- [${b.title}](${u}${b.asin}) (${b.series}), ${b.length}`).join('\n') : '- None';
 const summary = `<!-- SUMMARY:START (written by build-dune.mjs, do not edit) -->
 ## Summary
@@ -59,9 +61,9 @@ I own ${own.length} of ${books.length} (${time(own)}). Missing ${miss.length} ($
 
 ${list(own, 'https://www.audible.com/webplayer?asin=')}
 
-**Missing**
+**Missing, in gift order**
 
-${list(miss, 'https://www.audible.com/pd/')}
+${list(miss, 'https://www.audible.com/gift-title/create?giftAsin=')}
 <!-- SUMMARY:END -->`;
 const sumRe = /<!-- SUMMARY:START[\s\S]*?<!-- SUMMARY:END -->/;
 if (!sumRe.test(md)) fail('the SUMMARY markers are gone from the MD file.');

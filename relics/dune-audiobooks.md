@@ -8,7 +8,7 @@ This file is the source for `dune-collection.html`. Edit here, then rebuild. Nev
 2. Run `node build-dune.mjs` in the folder that holds this file, the script and the HTML.
 3. Commit the MD and the HTML.
 
-The script moves the book from Missing to Listen, swaps its Buy link for a Listen link, and rewrites the Summary section below.
+The script moves the book from Missing to Listen, swaps its Gift link for a Listen link, and rewrites the Summary section below.
 
 **To have Claude do it:** share this MD, `build-dune.mjs` and `dune-collection.html`, then say "check my Audible library for Dune and update these". Claude should search the library for both `dune` and `harkonnen` (House Harkonnen has no "Dune" in its title), match books by ASIN, change only the `Owned` lines, and run the script.
 
@@ -16,8 +16,9 @@ The script moves the book from Missing to Listen, swaps its Buy link for a Liste
 
 | Field | Meaning |
 |---|---|
-| Owned | `yes` or `no`. Decides Listen or Buy |
-| ASIN | Audible's ID. Listen is `audible.com/webplayer?asin=ASIN`, Buy is `audible.com/pd/ASIN` |
+| Owned | `yes` or `no`. Decides Listen or Gift |
+| Gift priority | Order on the gift tab, 1 is the one I want most. Frank Herbert's books come first. Ignored once a book is owned, and gaps in the numbers are fine |
+| ASIN | Audible's ID. Listen is `audible.com/webplayer?asin=ASIN`, Gift is `audible.com/gift-title/create?giftAsin=ASIN`, the book's own page is `audible.com/pd/ASIN` |
 | Story order | Position in the saga's own timeline, or `spans` for collections that cover many eras |
 | Written order | Position by original book publication, not audiobook release |
 | When | Where it falls relative to Dune |
@@ -45,22 +46,22 @@ I own 12 of 26 (233h 43m). Missing 14 (251h 26m).
 - [Hunters of Dune](https://www.audible.com/webplayer?asin=B002V01074) (Dune 7, part 1), 20h 22m
 - [Sandworms of Dune](https://www.audible.com/webplayer?asin=B002V1LUQE) (Dune 7, part 2), 19h 38m
 
-**Missing**
+**Missing, in gift order**
 
-- [The Butlerian Jihad](https://www.audible.com/pd/B002V0GCCC) (Legends of Dune, book 1), 23h 41m
-- [The Machine Crusade](https://www.audible.com/pd/B002V59YJU) (Legends of Dune, book 2), 27h 36m
-- [The Battle of Corrin](https://www.audible.com/pd/B002VA3EQ4) (Legends of Dune, book 3), 25h 33m
-- [Sisterhood of Dune](https://www.audible.com/pd/B006L7BABY) (Schools of Dune, book 1), 20h 35m
-- [Mentats of Dune](https://www.audible.com/pd/B00IOTH6UG) (Schools of Dune, book 2), 22h 14m
-- [Navigators of Dune](https://www.audible.com/pd/B01JYCRKFM) (Schools of Dune, book 3), 18h 06m
-- [Princess of Dune](https://www.audible.com/pd/B0C1F7VFXW) (Heroes of Dune, standalone), 17h 07m
-- [The Duke of Caladan](https://www.audible.com/pd/1250771919) (Caladan Trilogy, book 1), 15h 31m
-- [The Lady of Caladan](https://www.audible.com/pd/1250818893) (Caladan Trilogy, book 2), 19h 37m
-- [The Heir of Caladan](https://www.audible.com/pd/B09Q6ZNDWN) (Caladan Trilogy, book 3), 18h 38m
-- [Chapterhouse: Dune](https://www.audible.com/pd/B002V0K6D8) (Dune Chronicles, book 6), 16h 42m
-- [The Road to Dune](https://www.audible.com/pd/B002V8DH3Q) (Collections and companions), 14h 40m
-- [Tales of Dune: Expanded Edition](https://www.audible.com/pd/B07DGLLH4D) (Collections and companions), 5h 43m
-- [Sands of Dune](https://www.audible.com/pd/B09GCL88X3) (Collections and companions), 5h 43m
+- [Chapterhouse: Dune](https://www.audible.com/gift-title/create?giftAsin=B002V0K6D8) (Dune Chronicles, book 6), 16h 42m
+- [The Road to Dune](https://www.audible.com/gift-title/create?giftAsin=B002V8DH3Q) (Collections and companions), 14h 40m
+- [The Butlerian Jihad](https://www.audible.com/gift-title/create?giftAsin=B002V0GCCC) (Legends of Dune, book 1), 23h 41m
+- [The Machine Crusade](https://www.audible.com/gift-title/create?giftAsin=B002V59YJU) (Legends of Dune, book 2), 27h 36m
+- [The Battle of Corrin](https://www.audible.com/gift-title/create?giftAsin=B002VA3EQ4) (Legends of Dune, book 3), 25h 33m
+- [Sisterhood of Dune](https://www.audible.com/gift-title/create?giftAsin=B006L7BABY) (Schools of Dune, book 1), 20h 35m
+- [Mentats of Dune](https://www.audible.com/gift-title/create?giftAsin=B00IOTH6UG) (Schools of Dune, book 2), 22h 14m
+- [Navigators of Dune](https://www.audible.com/gift-title/create?giftAsin=B01JYCRKFM) (Schools of Dune, book 3), 18h 06m
+- [The Duke of Caladan](https://www.audible.com/gift-title/create?giftAsin=1250771919) (Caladan Trilogy, book 1), 15h 31m
+- [The Lady of Caladan](https://www.audible.com/gift-title/create?giftAsin=1250818893) (Caladan Trilogy, book 2), 19h 37m
+- [The Heir of Caladan](https://www.audible.com/gift-title/create?giftAsin=B09Q6ZNDWN) (Caladan Trilogy, book 3), 18h 38m
+- [Princess of Dune](https://www.audible.com/gift-title/create?giftAsin=B0C1F7VFXW) (Heroes of Dune, standalone), 17h 07m
+- [Sands of Dune](https://www.audible.com/gift-title/create?giftAsin=B09GCL88X3) (Collections and companions), 5h 43m
+- [Tales of Dune: Expanded Edition](https://www.audible.com/gift-title/create?giftAsin=B07DGLLH4D) (Collections and companions), 5h 43m
 <!-- SUMMARY:END -->
 
 ## Books
@@ -68,6 +69,7 @@ I own 12 of 26 (233h 43m). Missing 14 (251h 26m).
 ### The Butlerian Jihad
 
 - Owned: no
+- Gift priority: 3
 - Series: Legends of Dune, book 1
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -84,6 +86,7 @@ Thinking machines rule most of the known worlds, and humans are their livestock.
 ### The Machine Crusade
 
 - Owned: no
+- Gift priority: 4
 - Series: Legends of Dune, book 2
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -100,6 +103,7 @@ The revolt has hardened into a long, grinding crusade. Vorian Atreides and Xavie
 ### The Battle of Corrin
 
 - Owned: no
+- Gift priority: 5
 - Series: Legends of Dune, book 3
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -116,6 +120,7 @@ The machines answer with plague, and humanity answers with everything it has lef
 ### Sisterhood of Dune
 
 - Owned: no
+- Gift priority: 6
 - Series: Schools of Dune, book 1
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -132,6 +137,7 @@ The machines are gone and the mobs now hunt anything that resembles one. On the 
 ### Mentats of Dune
 
 - Owned: no
+- Gift priority: 7
 - Series: Schools of Dune, book 2
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -148,6 +154,7 @@ Gilbertus Albans teaches human minds to replace computers while hiding a secret 
 ### Navigators of Dune
 
 - Owned: no
+- Gift priority: 8
 - Series: Schools of Dune, book 3
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -212,6 +219,7 @@ Emperor Shaddam bets the Imperium on an artificial spice. Leto gambles on taking
 ### Princess of Dune
 
 - Owned: no
+- Gift priority: 12
 - Series: Heroes of Dune, standalone
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -228,6 +236,7 @@ Two young women who will one day share Paul's life, long before either has met h
 ### The Duke of Caladan
 
 - Owned: no
+- Gift priority: 9
 - Series: Caladan Trilogy, book 1
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -244,6 +253,7 @@ Duke Leto has a quiet ocean world, a son nearly grown and a reputation for honor
 ### The Lady of Caladan
 
 - Owned: no
+- Gift priority: 10
 - Series: Caladan Trilogy, book 2
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -260,6 +270,7 @@ The Sisterhood calls Jessica back and makes her choose between the order that ra
 ### The Heir of Caladan
 
 - Owned: no
+- Gift priority: 11
 - Series: Caladan Trilogy, book 3
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -388,6 +399,7 @@ The desert has come back, and a girl named Sheeana can command the worms. Humani
 ### Chapterhouse: Dune
 
 - Owned: no
+- Gift priority: 1
 - Series: Dune Chronicles, book 6
 - Author: Frank Herbert
 - Narrator: Scott Brick, Simon Vance, Katherine Kellgren, Euan Morton
@@ -436,6 +448,7 @@ The great enemy finally shows its face, and it has been waiting a very long time
 ### The Road to Dune
 
 - Owned: no
+- Gift priority: 2
 - Series: Collections and companions
 - Author: Frank Herbert, Brian Herbert, Kevin J. Anderson
 - Narrator: Scott Brick
@@ -452,6 +465,7 @@ The workshop behind the book. Chapters cut from Dune and Dune Messiah, letters f
 ### Tales of Dune: Expanded Edition
 
 - Owned: no
+- Gift priority: 14
 - Series: Collections and companions
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
@@ -468,6 +482,7 @@ Eight short stories scattered along the whole timeline, from the first Harkonnen
 ### Sands of Dune
 
 - Owned: no
+- Gift priority: 13
 - Series: Collections and companions
 - Author: Brian Herbert and Kevin J. Anderson
 - Narrator: Scott Brick
