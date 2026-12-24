@@ -14,6 +14,15 @@ const fail = (m) => { console.error('Not built: ' + m); process.exit(1); };
 const section = md.split(/^## Books[ \t]*$/m)[1]?.split(/^## /m)[0];
 if (!section) fail('no "## Books" section in the MD file.');
 
+const form = md.split(/^## Gift form[ \t]*$/m)[1]?.split(/^## /m)[0] ?? '';
+const formField = (k) => form.match(new RegExp(`^- ${k}:[ \\t]*(.+)$`, 'm'))?.[1].trim() ?? '';
+const giftUrl = (title, asin) => {
+  const message = formField('Message').replaceAll('{title}', () => title);
+  if (message.length > 300) fail(`the gift message for "${title}" is over Audible's 300 characters.`);
+  const q = [['giftAsin', asin], ['giftDeliveryType', formField('Email') && 'email'], ['giftRecipientEmail', formField('Email')], ['giftRecipient', formField('Recipient name')], ['giftMessage', message]];
+  return 'https://www.audible.com/gift-title/create?' + q.filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+};
+
 const need = ['Owned', 'Series', 'Author', 'Narrator', 'Length', 'ASIN', 'Story order', 'Written order', 'Published', 'When', 'Scene'];
 const books = section.split(/^### /m).slice(1).map((block) => {
   const [title, ...rest] = block.split('\n');
@@ -37,7 +46,7 @@ const books = section.split(/^### /m).slice(1).map((block) => {
     length: f.Length, minutes: len[1] * 60 + +len[2], asin: f.ASIN,
     story: f['Story order'] === 'spans' ? null : +f['Story order'], written: +f['Written order'],
     gift: f['Gift priority'] ? +f['Gift priority'] : null,
-    year: +f.Published, when: f.When, scene: f.Scene, summary: prose.join(' '),
+    year: +f.Published, when: f.When, scene: f.Scene, summary: prose.join(' '), giftUrl: giftUrl(t, f.ASIN),
   };
 });
 for (const k of ['story', 'written', 'gift', 'asin']) {
@@ -51,7 +60,7 @@ for (const k of ['story', 'written', 'gift', 'asin']) {
 
 const time = (l) => { const m = l.reduce((a, b) => a + b.minutes, 0); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 const own = books.filter((b) => b.owned), miss = books.filter((b) => !b.owned).sort((a, b) => (a.gift ?? 1e3 + a.written) - (b.gift ?? 1e3 + b.written));
-const list = (l, u) => l.length ? l.map((b) => `- [${b.title}](${u}${b.asin}) (${b.series}), ${b.length}`).join('\n') : '- None';
+const list = (l, url) => l.length ? l.map((b) => `- [${b.title}](${url(b)}) (${b.series}), ${b.length}`).join('\n') : '- None';
 const summary = `<!-- SUMMARY:START (written by build-dune.mjs, do not edit) -->
 ## Summary
 
@@ -59,11 +68,11 @@ I own ${own.length} of ${books.length} (${time(own)}). Missing ${miss.length} ($
 
 **Own**
 
-${list(own, 'https://www.audible.com/webplayer?asin=')}
+${list(own, (b) => 'https://www.audible.com/webplayer?asin=' + b.asin)}
 
 **Missing, in gift order**
 
-${list(miss, 'https://www.audible.com/gift-title/create?giftAsin=')}
+${list(miss, (b) => b.giftUrl)}
 <!-- SUMMARY:END -->`;
 const sumRe = /<!-- SUMMARY:START[\s\S]*?<!-- SUMMARY:END -->/;
 if (!sumRe.test(md)) fail('the SUMMARY markers are gone from the MD file.');
