@@ -1,6 +1,11 @@
 {
   "artifacts": [
     {
+      "name": "Dune Audiobook Collection",
+      "category": "Fun",
+      "file": "dune-collection.html"
+    },
+    {
       "name": "Feelings & Energy Wheels",
       "category": "Wellness",
       "file": "feelings-energy-wheel/"
