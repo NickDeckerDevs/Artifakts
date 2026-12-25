@@ -19,3 +19,7 @@ Verified two genuine recipient-side Audible gift receipts for Chapterhouse: Dune
 2026-12-25 — Deacon + dot — Dot-Ref: DOT-20261225-DUNELIST
 
 Live confirmed states now drive the wishlist count, distinct received-gift section in gift order, random suggestions, copied gift links and navigation labels. Gift suggestions exclude confirmed and temporarily reserved titles. Library ownership remains separate. The Gmail event monitor is active and confirms exact authenticated matching recipient gift receipts automatically, without redemption.
+
+2026-12-25 — Deacon + dot — Dot-Ref: DOT-20261225-BUTLERIAN-GIFT
+
+The live email monitor automatically verified a genuine recipient Audible gift for The Butlerian Jihad (B002V0GCCC), set Gifted in production D1 and mirrored the record here. No redemption or ownership change.
