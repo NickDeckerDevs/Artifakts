@@ -8,7 +8,7 @@ This file is the source for `dune-collection.html`. Edit here, then rebuild. Nev
 2. Run `node build-dune.mjs` in the folder that holds this file, the script and the HTML.
 3. Commit the MD and the HTML.
 
-The script moves the book from Missing to Listen, swaps its Gift link for a Listen link, and rewrites the Summary section below.
+The script moves the book from Missing to Listen, swaps its Gift link for a Listen link, and rewrites the Summary section below. A verified gift receipt is separate from ownership: use the live Cloudflare gift state until redeemed. See [Dune gift reservations](dune-gifts/README.md).
 
 **To have Claude do it:** share this MD, `build-dune.mjs` and `dune-collection.html`, then say "check my Audible library for Dune and update these". Claude should search the library for both `dune` and `harkonnen` (House Harkonnen has no "Dune" in its title), match books by ASIN, change only the `Owned` lines, and run the script.
 
@@ -56,20 +56,20 @@ I own 12 of 26 (233h 43m). Missing 14 (251h 26m).
 
 **Missing, in gift order**
 
-- [Chapterhouse: Dune](https://www.audible.com/gift-title/create?giftAsin=B002V0K6D8&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Chapterhouse%3A%20Dune!) (Dune Chronicles, book 6), 16h 42m
-- [The Road to Dune](https://www.audible.com/gift-title/create?giftAsin=B002V8DH3Q&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Road%20to%20Dune!) (Collections and companions), 14h 40m
-- [The Butlerian Jihad](https://www.audible.com/gift-title/create?giftAsin=B002V0GCCC&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Butlerian%20Jihad!) (Legends of Dune, book 1), 23h 41m
-- [The Machine Crusade](https://www.audible.com/gift-title/create?giftAsin=B002V59YJU&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Machine%20Crusade!) (Legends of Dune, book 2), 27h 36m
-- [The Battle of Corrin](https://www.audible.com/gift-title/create?giftAsin=B002VA3EQ4&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Battle%20of%20Corrin!) (Legends of Dune, book 3), 25h 33m
-- [Sisterhood of Dune](https://www.audible.com/gift-title/create?giftAsin=B006L7BABY&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Sisterhood%20of%20Dune!) (Schools of Dune, book 1), 20h 35m
-- [Mentats of Dune](https://www.audible.com/gift-title/create?giftAsin=B00IOTH6UG&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Mentats%20of%20Dune!) (Schools of Dune, book 2), 22h 14m
-- [Navigators of Dune](https://www.audible.com/gift-title/create?giftAsin=B01JYCRKFM&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Navigators%20of%20Dune!) (Schools of Dune, book 3), 18h 06m
-- [The Duke of Caladan](https://www.audible.com/gift-title/create?giftAsin=1250771919&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Duke%20of%20Caladan!) (Caladan Trilogy, book 1), 15h 31m
-- [The Lady of Caladan](https://www.audible.com/gift-title/create?giftAsin=1250818893&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Lady%20of%20Caladan!) (Caladan Trilogy, book 2), 19h 37m
-- [The Heir of Caladan](https://www.audible.com/gift-title/create?giftAsin=B09Q6ZNDWN&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20The%20Heir%20of%20Caladan!) (Caladan Trilogy, book 3), 18h 38m
-- [Princess of Dune](https://www.audible.com/gift-title/create?giftAsin=B0C1F7VFXW&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Princess%20of%20Dune!) (Heroes of Dune, standalone), 17h 07m
-- [Sands of Dune](https://www.audible.com/gift-title/create?giftAsin=B09GCL88X3&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Sands%20of%20Dune!) (Collections and companions), 5h 43m
-- [Tales of Dune: Expanded Edition](https://www.audible.com/gift-title/create?giftAsin=B07DGLLH4D&giftDeliveryType=email&giftRecipientEmail=nickdeckerdevs%40gmail.com&giftRecipient=Nicholas%20Decker&giftMessage=One%20less%20book%20lost%20to%20the%20sand.%20Enjoy%20Tales%20of%20Dune%3A%20Expanded%20Edition!) (Collections and companions), 5h 43m
+- [Chapterhouse: Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B002V0K6D8) (Dune Chronicles, book 6), 16h 42m
+- [The Road to Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B002V8DH3Q) (Collections and companions), 14h 40m
+- [The Butlerian Jihad](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B002V0GCCC) (Legends of Dune, book 1), 23h 41m
+- [The Machine Crusade](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B002V59YJU) (Legends of Dune, book 2), 27h 36m
+- [The Battle of Corrin](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B002VA3EQ4) (Legends of Dune, book 3), 25h 33m
+- [Sisterhood of Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B006L7BABY) (Schools of Dune, book 1), 20h 35m
+- [Mentats of Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B00IOTH6UG) (Schools of Dune, book 2), 22h 14m
+- [Navigators of Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B01JYCRKFM) (Schools of Dune, book 3), 18h 06m
+- [The Duke of Caladan](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/1250771919) (Caladan Trilogy, book 1), 15h 31m
+- [The Lady of Caladan](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/1250818893) (Caladan Trilogy, book 2), 19h 37m
+- [The Heir of Caladan](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B09Q6ZNDWN) (Caladan Trilogy, book 3), 18h 38m
+- [Princess of Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B0C1F7VFXW) (Heroes of Dune, standalone), 17h 07m
+- [Sands of Dune](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B09GCL88X3) (Collections and companions), 5h 43m
+- [Tales of Dune: Expanded Edition](https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/B07DGLLH4D) (Collections and companions), 5h 43m
 <!-- SUMMARY:END -->
 
 ## Books

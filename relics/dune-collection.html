@@ -84,6 +84,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media(max-width:900px){.text{grid-template-columns:1fr;gap:16px;padding-bottom:50px}.go{justify-self:start}}
 @media(max-width:640px){:root{--strip:64px}html{scroll-padding-top:104px}.bar{padding-top:4px}.tabs{width:100%;justify-content:space-between}.tabs button{padding:13px 0 9px;font-size:18px}.tabs span{display:none}.order{gap:12px;justify-content:space-between}.order label{font-size:16px;gap:6px;white-space:nowrap}.order{margin:0;width:100%}.order label{padding:9px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.gift-action{font:inherit;font-weight:700;color:var(--t);background:transparent;cursor:pointer;white-space:normal;text-align:left;max-width:100%}
+.gift-action:disabled{cursor:default;opacity:.78;background:color-mix(in srgb,var(--g) 65%,var(--t));color:var(--t);box-shadow:none;border-style:dashed}
+.missing .gift-action:disabled:hover{background:color-mix(in srgb,var(--g) 65%,var(--t));color:var(--t);box-shadow:none}
+.gift-info{font-size:16px;max-width:28ch;margin:0;line-height:1.4}
+.gift-clock{font-variant-numeric:tabular-nums;font-weight:700}
 </style>
 </head>
 <body>
@@ -150,7 +156,7 @@ const BOOKS = JSON.parse(document.getElementById('books').textContent);
 const $ = (s) => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v)), TAU = Math.PI*2;
-const link = (b) => b.owned ? 'https://www.audible.com/webplayer?asin='+b.asin : b.giftUrl;
+const link = (b) => b.owned ? 'https://www.audible.com/webplayer?asin='+b.asin : 'https://www.audible.com/pd/'+b.asin;
 const hours = (l) => Math.round(l.reduce((a,b)=>a+b.minutes,0)/60);
 
 /* ---------- colour and randomness ---------- */
@@ -330,12 +336,55 @@ const sorted=(l)=>[...l].sort((a,b)=>order()==='gift'?(a.gift??1e3+a.written)-(b
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const painter=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){painter.unobserve(e.target);drawScene(e.target,e.target.book)}}),{rootMargin:'700px 0px'});
 
+
+/* Live gift holds, separate from ownership and verified gift confirmation. */
+const GIFT_API='https://artifakts-dune-gifts.nickdeckerdevs.workers.dev';
+let giftReady=false,giftLoading=false,giftLast=0,giftOffset=0;
+let giftHolds=new Map(),giftConfirmed=new Map(),giftBusy=new Set();
+const giftNow=()=>Date.now()+giftOffset;
+const giftTime=(end)=>{const n=Math.max(0,Math.ceil((end-giftNow())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function updateGiftButtons(){
+  if(Date.now()-giftLast>15000)giftReady=false;
+  document.querySelectorAll('button[data-gift-asin]').forEach(button=>{
+    const asin=button.dataset.giftAsin, info=document.getElementById('gift-info-'+asin);
+    const confirmed=giftConfirmed.get(asin), end=giftHolds.get(asin), held=end>giftNow(), busy=giftBusy.has(asin);
+    const label=confirmed==='owned'?'Already owned':confirmed==='gifted'?'Already gifted':held?'Someone just started to gift this':busy?'Reserving…':giftReady?'Gift this to Nicholas':'Checking availability…';
+    button.disabled=Boolean(confirmed||held||busy||!giftReady);
+    if(button.textContent!==label)button.textContent=label;
+    if(confirmed) {info.textContent=confirmed==='gifted'?'Gift received. Thank you!':'Already in Nicholas’s Audible library.';button.removeAttribute('title')}
+    else if(held){const timer=giftTime(end);info.textContent="This has a 15 minute wait time, time left: "+timer+". If the person doesn't complete the purchase in this time, it will become available again.";button.title=info.textContent}
+    else {info.textContent=giftReady?'Available to gift.':'Live availability is temporarily unavailable; retrying.';button.removeAttribute('title')}
+  });
+}
+async function refreshGifts(){
+  if(giftLoading)return;giftLoading=true;
+  try{
+    const r=await fetch(GIFT_API+'/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!r.ok)throw Error('status');const data=await r.json();
+    giftOffset=data.serverTime-Date.now();giftHolds=new Map(data.holds.map(x=>[x.asin,x.expiresAt]));giftConfirmed=new Map(data.gifts.map(x=>[x.asin,x.status]));giftReady=true;giftLast=Date.now();
+  }catch{giftReady=false}finally{giftLoading=false;updateGiftButtons()}
+}
+async function reserveGift(asin){
+  const b=BOOKS.find(x=>x.asin===asin&&!x.owned);
+  if(!b||!giftReady||giftBusy.has(asin)||giftConfirmed.has(asin)||giftHolds.get(asin)>giftNow())return;
+  giftBusy.add(asin);updateGiftButtons();
+  try {
+    const res=await fetch(GIFT_API+'/holds',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({asin,id:crypto.randomUUID()}),signal:AbortSignal.timeout(5000)});
+    const data=await res.json();
+    if(res.status===201&&data.held){giftHolds.set(asin,data.expiresAt);giftOffset=data.serverTime-Date.now();updateGiftButtons();location.assign(b.giftUrl);return}
+    if(res.status===409){if(data.expiresAt)giftHolds.set(asin,data.expiresAt);if(data.status==='gifted'||data.status==='owned')giftConfirmed.set(asin,data.status)}
+    giftReady=false;await refreshGifts();toast(res.status===409?'This title is no longer available to reserve.':'Could not reserve this book. Please try again.');
+  }catch{giftReady=false;toast('Could not reserve this book. No purchase page opened.')}
+  finally{giftBusy.delete(asin);updateGiftButtons()}
+}
+document.addEventListener('click',e=>{const button=e.target.closest('button[data-gift-asin]');if(button&&!button.disabled)reserveGift(button.dataset.giftAsin)});
+
 function render(){
   shown=sorted(inTab(state.tab)); const L=$('#list'); L.textContent=''; painter.disconnect();
   document.querySelectorAll('[data-tab]').forEach((b)=>{const on=b.dataset.tab===state.tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.lastChild.textContent=inTab(b.dataset.tab).length});
   document.querySelectorAll('[name=order]').forEach((i)=>i.checked=i.value===order()); $('#gift-order').hidden=state.tab!=='missing'; $('#panel').setAttribute('aria-labelledby','tab-'+state.tab);
   const o=order()==='story'?'in the order the saga happens':'in the order the books were published';
-  $('#intro').textContent={collection:`Every Dune audiobook, ${o}. Clear skies are mine. The hazy ones are still out there.`,listen:`The ones I have, ${o}. Pick one and it opens in Audible.`,missing:`Want to get me one? ${order()==='gift'?'Start at the top. I want the ones Frank Herbert wrote first.':'These are '+o+'.'} Each button opens Audible's gift form ${BOOKS.some((b)=>b.giftUrl.includes('giftRecipientEmail='))?'already filled in. Add your name, or':'with the book, my name and a note already filled in. Just add my email, or'} choose Print and hand it to me yourself.`}[state.tab];
+  $('#intro').textContent={collection:`Every Dune audiobook, ${o}. Clear skies are mine. The hazy ones are still out there.`,listen:`The ones I have, ${o}. Pick one and it opens in Audible.`,missing:`Want to get me one? ${order()==='gift'?'Start at the top. I want the ones Frank Herbert wrote first.':'These are '+o+'.'} Each gift button reserves the title for 15 minutes, then opens Audible's gift form already filled in. Please send the gift by email for confirmation.`}[state.tab];
   $('#gift').hidden=state.tab!=='missing'||!shown.length; $('#pick').hidden=shown.length<2;
   if(!shown.length) L.innerHTML=`<p class="empty">${state.tab==='missing'?'Nothing is missing. The whole desert is yours.':'No books here yet. The Missing tab has places to start.'}</p>`;
   let spans=false,group='',franks=0;
@@ -348,10 +397,10 @@ function render(){
       if(g!==group){group=g;L.insertAdjacentHTML('beforeend',`<div class="break"><h2 style="font:inherit">${g}</h2>${p?`<p>${p}</p>`:''}</div>`)} }
     if(order()==='story'&&b.story===null&&!spans){spans=true;L.insertAdjacentHTML('beforeend','<h2 class="break">Beyond the timeline</h2>')}
     const s=document.createElement('article'); s.className='book '+(b.owned?'owned':'missing'); s.id='b-'+b.asin; s.style.cssText=`--g:${P.ground};--t:${t};--h:${mix(P.sky[2],P.sky[1],.35)}`;
-    const verb=b.owned?'Listen':'Gift me this',at=`href="${esc(link(b))}" target="_blank" rel="noopener"`;
-    s.innerHTML=`<a class="art" ${at} tabindex="-1" aria-hidden="true"><canvas></canvas></a><div class="text"><div><h2><a ${at}>${esc(b.title)}</a></h2><p class="when">${order()==='story'?esc(b.when):'Published '+b.year}</p><p class="series">${esc(b.series)}</p></div><div><p class="sum">${esc(b.summary)}</p><p class="facts">By ${esc(b.author)}. Read by ${esc(b.narrator)}. ${esc(b.length)}.</p></div><div class="do"><a class="go" ${at} aria-label="${verb}: ${esc(b.title)}">${verb}</a>${b.owned?'':`<a class="page" href="https://www.audible.com/pd/${b.asin}" target="_blank" rel="noopener" aria-label="See ${esc(b.title)} on Audible">See it on Audible</a>`}</div></div>`;
+    const verb=b.owned?'Listen':'Gift this to Nicholas',at=`href="${esc(link(b))}" target="_blank" rel="noopener"`;
+    s.innerHTML=`<a class="art" ${at} tabindex="-1" aria-hidden="true"><canvas></canvas></a><div class="text"><div><h2><a ${at}>${esc(b.title)}</a></h2><p class="when">${order()==='story'?esc(b.when):'Published '+b.year}</p><p class="series">${esc(b.series)}</p></div><div><p class="sum">${esc(b.summary)}</p><p class="facts">By ${esc(b.author)}. Read by ${esc(b.narrator)}. ${esc(b.length)}.</p></div><div class="do">${b.owned?`<a class="go" ${at} aria-label="${verb}: ${esc(b.title)}">${verb}</a>`:`<button class="go gift-action" type="button" data-gift-asin="${b.asin}" aria-describedby="gift-info-${b.asin}" disabled>Checking availability…</button><p class="gift-info" id="gift-info-${b.asin}"></p>`}${b.owned?'':`<a class="page" href="https://www.audible.com/pd/${b.asin}" target="_blank" rel="noopener" aria-label="See ${esc(b.title)} on Audible">See it on Audible</a>`}</div></div>`;
     L.append(s); const cv=s.querySelector('canvas'); cv.book=b; painter.observe(cv); });
-  rows=[...L.querySelectorAll('.book')]; map.set();
+  rows=[...L.querySelectorAll('.book')]; map.set(); updateGiftButtons();
 }
 const go=(ch)=>{if(ch.tab)state.tab=ch.tab;if(ch.order)state[state.tab==='missing'?'giftOrder':'order']=ch.order;history.replaceState(null,'','#'+state.tab+'/'+order());render();const y=$('main').getBoundingClientRect().top+scrollY-$('.bar').offsetHeight;if(scrollY>y)scrollTo({top:y,behavior:'instant'})};
 document.querySelectorAll('[data-tab]').forEach((b,i,a)=>{b.onclick=()=>go({tab:b.dataset.tab});b.onkeydown=(e)=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=a[(i+d+a.length)%a.length];go({tab:n.dataset.tab});n.focus()}}});
@@ -360,7 +409,7 @@ addEventListener('hashchange',()=>{read();render()});
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2800)};
 const jump=(i)=>rows[i]?.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
 $('#pick').onclick=()=>{const i=Math.random()*shown.length|0;jump(i);toast('The desert chose '+shown[i].title)};
-$('#gift').onclick=async()=>{const s='Dune audiobooks I\'d love, most wanted first. Each link opens Audible\'s gift form.\n\n'+[...shown].sort((a,b)=>(a.gift??1e3+a.written)-(b.gift??1e3+b.written)).map((b)=>`${b.title} (by ${b.author})\n${link(b)}`).join('\n\n');try{await navigator.clipboard.writeText(s);toast('Gift list copied')}catch{toast('Your browser blocked copying')}};
+$('#gift').onclick=async()=>{const s='Dune audiobooks I\'d love, most wanted first. Each link opens the wishlist so you can reserve the title before gifting.\n\n'+[...shown].sort((a,b)=>(a.gift??1e3+a.written)-(b.gift??1e3+b.written)).map((b)=>`${b.title} (by ${b.author})\n${location.origin}${location.pathname}?v=5#missing/gift/${b.asin}`).join('\n\n');try{await navigator.clipboard.writeText(s);toast('Gift list copied')}catch{toast('Your browser blocked copying')}};
 
 /* ---------- the crossing: a walker who keeps pace with your scroll, and what follows if you never pause ---------- */
 const map=(()=>{
@@ -387,6 +436,8 @@ const map=(()=>{
 { const own=inTab('listen'),miss=inTab('missing');
   $('#lede').textContent=miss.length?`${plural(own.length,'audiobook')} dug out of the sand, ${hours(own)} hours of listening. ${miss.length} more still buried. Each one I find lifts these stones a little higher.`:`All ${own.length} audiobooks, ${hours(own)} hours, dug out of the sand.`; }
 read(); hero.size(); render();
+const focusGift=()=>{const id=location.hash.split('/')[2];if(id&&/^[A-Z0-9]{10}$/.test(id))requestAnimationFrame(()=>document.getElementById('b-'+id)?.scrollIntoView({block:'start'}))};focusGift();addEventListener('hashchange',focusGift);
+refreshGifts();setInterval(refreshGifts,5000);setInterval(updateGiftButtons,500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshGifts()});addEventListener('pageshow',refreshGifts);
 let w0=innerWidth,k; addEventListener('resize',()=>{clearTimeout(k);k=setTimeout(()=>{hero.size();if(innerWidth!==w0){w0=innerWidth;map.set();document.querySelectorAll('.art canvas').forEach((q)=>painter.observe(q))}},180)});
 })();
 </script>

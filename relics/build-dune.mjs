@@ -72,7 +72,7 @@ ${list(own, (b) => 'https://www.audible.com/webplayer?asin=' + b.asin)}
 
 **Missing, in gift order**
 
-${list(miss, (b) => b.giftUrl)}
+${list(miss, (b) => 'https://nickdeckerdevs.github.io/Artifakts/relics/dune-collection.html?v=5#missing/gift/' + b.asin)}
 <!-- SUMMARY:END -->`;
 const sumRe = /<!-- SUMMARY:START[\s\S]*?<!-- SUMMARY:END -->/;
 if (!sumRe.test(md)) fail('the SUMMARY markers are gone from the MD file.');

@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS holds (asin TEXT PRIMARY KEY,id_hash TEXT NOT NULL,expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS confirmed (asin TEXT PRIMARY KEY,status TEXT NOT NULL CHECK(status IN ('gifted','owned')),updated_at INTEGER NOT NULL);

@@ -1,0 +1,33 @@
+{
+  "name": "artifakts-dune-gifts",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGIN": "https://nickdeckerdevs.github.io",
+    "BOOKS_JSON": "[{\"asin\":\"B002V0GCCC\",\"title\":\"The Butlerian Jihad\"},{\"asin\":\"B002V59YJU\",\"title\":\"The Machine Crusade\"},{\"asin\":\"B002VA3EQ4\",\"title\":\"The Battle of Corrin\"},{\"asin\":\"B006L7BABY\",\"title\":\"Sisterhood of Dune\"},{\"asin\":\"B00IOTH6UG\",\"title\":\"Mentats of Dune\"},{\"asin\":\"B01JYCRKFM\",\"title\":\"Navigators of Dune\"},{\"asin\":\"B0C1F7VFXW\",\"title\":\"Princess of Dune\"},{\"asin\":\"1250771919\",\"title\":\"The Duke of Caladan\"},{\"asin\":\"1250818893\",\"title\":\"The Lady of Caladan\"},{\"asin\":\"B09Q6ZNDWN\",\"title\":\"The Heir of Caladan\"},{\"asin\":\"B002V0K6D8\",\"title\":\"Chapterhouse: Dune\"},{\"asin\":\"B002V8DH3Q\",\"title\":\"The Road to Dune\"},{\"asin\":\"B07DGLLH4D\",\"title\":\"Tales of Dune: Expanded Edition\"},{\"asin\":\"B09GCL88X3\",\"title\":\"Sands of Dune\"}]"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "artifakts-dune-gifts",
+      "database_id": "812ec997-47da-4e0f-b742-0089da1f5c5c"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "HOLD_RATE_LIMIT",
+      "namespace_id": "265902",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    }
+  ]
+}
