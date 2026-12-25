@@ -342,9 +342,21 @@ const GIFT_API='https://artifakts-dune-gifts.nickdeckerdevs.workers.dev';
 let giftReady=false,giftLoading=false,giftLast=0,giftOffset=0;
 let giftHolds=new Map(),giftConfirmed=new Map(),giftBusy=new Set();
 const giftNow=()=>Date.now()+giftOffset;
+const giftRemaining=()=>inTab('missing').filter(b=>!giftConfirmed.has(b.asin));
+const giftAvailable=(b)=>!giftConfirmed.has(b.asin)&&!(giftHolds.get(b.asin)>giftNow())&&!giftBusy.has(b.asin);
+function updateGiftSummary(){
+  const own=inTab('listen'),missing=inTab('missing'),remaining=giftRemaining(),received=missing.length-remaining.length;
+  const lede=received?`${plural(own.length,'audiobook')} in my library, ${received} already gifted. ${remaining.length} more still buried.`:missing.length?`${plural(own.length,'audiobook')} dug out of the sand, ${hours(own)} hours of listening. ${missing.length} more still buried. Each one I find lifts these stones a little higher.`:`All ${own.length} audiobooks, ${hours(own)} hours, dug out of the sand.`;
+  if($('#lede').textContent!==lede)$('#lede').textContent=lede;
+  const badge=$('#tab-missing').lastChild;if(badge.textContent!==String(remaining.length))badge.textContent=remaining.length;
+  const giftView=state.tab==='missing',eligible=giftView?shown.filter(giftAvailable):shown;
+  $('#gift').hidden=!giftView||!remaining.length;$('#gift').disabled=!giftReady||!eligible.length;
+  $('#pick').hidden=giftView?!remaining.length:shown.length<2;$('#pick').disabled=giftView&&(!giftReady||!eligible.length);
+}
 const giftTime=(end)=>{const n=Math.max(0,Math.ceil((end-giftNow())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function updateGiftButtons(){
   if(Date.now()-giftLast>15000)giftReady=false;
+  updateGiftSummary();
   document.querySelectorAll('button[data-gift-asin]').forEach(button=>{
     const asin=button.dataset.giftAsin, info=document.getElementById('gift-info-'+asin);
     const confirmed=giftConfirmed.get(asin), end=giftHolds.get(asin), held=end>giftNow(), busy=giftBusy.has(asin);
@@ -361,7 +373,9 @@ async function refreshGifts(){
   try{
     const r=await fetch(GIFT_API+'/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});
     if(!r.ok)throw Error('status');const data=await r.json();
-    giftOffset=data.serverTime-Date.now();giftHolds=new Map(data.holds.map(x=>[x.asin,x.expiresAt]));giftConfirmed=new Map(data.gifts.map(x=>[x.asin,x.status]));giftReady=true;giftLast=Date.now();
+    const giftLastBefore=giftLast;const next=new Map(data.gifts.map(x=>[x.asin,x.status]));const changed=next.size!==giftConfirmed.size||[...next].some(([a,s])=>giftConfirmed.get(a)!==s);
+    giftOffset=data.serverTime-Date.now();giftHolds=new Map(data.holds.map(x=>[x.asin,x.expiresAt]));giftConfirmed=next;giftReady=true;giftLast=Date.now();
+    if(changed){render();if(!giftLastBefore&&location.hash.split('/')[2])focusGift()}
   }catch{giftReady=false}finally{giftLoading=false;updateGiftButtons()}
 }
 async function reserveGift(asin){
@@ -380,7 +394,7 @@ async function reserveGift(asin){
 document.addEventListener('click',e=>{const button=e.target.closest('button[data-gift-asin]');if(button&&!button.disabled)reserveGift(button.dataset.giftAsin)});
 
 function render(){
-  shown=sorted(inTab(state.tab)); const L=$('#list'); L.textContent=''; painter.disconnect();
+  shown=sorted(inTab(state.tab)); if(state.tab==='missing'&&order()==='gift')shown.sort((a,b)=>Number(giftConfirmed.has(a.asin))-Number(giftConfirmed.has(b.asin))); const L=$('#list'); L.textContent=''; painter.disconnect();
   document.querySelectorAll('[data-tab]').forEach((b)=>{const on=b.dataset.tab===state.tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;b.lastChild.textContent=inTab(b.dataset.tab).length});
   document.querySelectorAll('[name=order]').forEach((i)=>i.checked=i.value===order()); $('#gift-order').hidden=state.tab!=='missing'; $('#panel').setAttribute('aria-labelledby','tab-'+state.tab);
   const o=order()==='story'?'in the order the saga happens':'in the order the books were published';
@@ -390,10 +404,11 @@ function render(){
   let spans=false,group='',franks=0;
   shown.forEach((b)=>{ const P=hourOf(b),t=lum(P.ground)>.3?'#3b1712':'#fbead0';
     if(order()==='gift'){ const frank=b.author.includes('Frank Herbert'); let g,p;
-      if(b===shown[0]){g='Get me this one first';p=b.author==='Frank Herbert'?'Frank Herbert wrote this one himself.':''}
+      if(giftConfirmed.has(b.asin)){g='Already gifted';p='These gifts have been received. Thank you!'}
+      else if(b===shown[0]){g='Get me this one first';p=b.author==='Frank Herbert'?'Frank Herbert wrote this one himself.':''}
       else if(frank){g='Then more Frank';p='Not all him, but his work is in here.'}
       else {g=franks||b!==shown[1]?'If I already have those':'Then any of these';p='By his son Brian and Kevin J. Anderson. Trilogies are in reading order.'}
-      if(b.author==='Frank Herbert'&&b!==shown[0])p='More of the originals.'; if(frank)franks++;
+      if(!giftConfirmed.has(b.asin)&&b.author==='Frank Herbert'&&b!==shown[0])p='More of the originals.'; if(frank&&!giftConfirmed.has(b.asin))franks++;
       if(g!==group){group=g;L.insertAdjacentHTML('beforeend',`<div class="break"><h2 style="font:inherit">${g}</h2>${p?`<p>${p}</p>`:''}</div>`)} }
     if(order()==='story'&&b.story===null&&!spans){spans=true;L.insertAdjacentHTML('beforeend','<h2 class="break">Beyond the timeline</h2>')}
     const s=document.createElement('article'); s.className='book '+(b.owned?'owned':'missing'); s.id='b-'+b.asin; s.style.cssText=`--g:${P.ground};--t:${t};--h:${mix(P.sky[2],P.sky[1],.35)}`;
@@ -408,15 +423,15 @@ document.querySelectorAll('[name=order]').forEach((i)=>i.onchange=()=>go({order:
 addEventListener('hashchange',()=>{read();render()});
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2800)};
 const jump=(i)=>rows[i]?.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
-$('#pick').onclick=()=>{const i=Math.random()*shown.length|0;jump(i);toast('The desert chose '+shown[i].title)};
-$('#gift').onclick=async()=>{const s='Dune audiobooks I\'d love, most wanted first. Each link opens the wishlist so you can reserve the title before gifting.\n\n'+[...shown].sort((a,b)=>(a.gift??1e3+a.written)-(b.gift??1e3+b.written)).map((b)=>`${b.title} (by ${b.author})\n${location.origin}${location.pathname}?v=5#missing/gift/${b.asin}`).join('\n\n');try{await navigator.clipboard.writeText(s);toast('Gift list copied')}catch{toast('Your browser blocked copying')}};
+$('#pick').onclick=()=>{const eligible=state.tab==='missing'?(giftReady?shown.filter(giftAvailable):[]):shown;if(!eligible.length)return;const b=eligible[Math.random()*eligible.length|0];jump(shown.indexOf(b));toast('The desert chose '+b.title)};
+$('#gift').onclick=async()=>{if(!giftReady)return;const eligible=shown.filter(giftAvailable);if(!eligible.length)return;const s='Dune audiobooks I\'d love, most wanted first. Each link opens the wishlist so you can reserve the title before gifting.\n\n'+[...eligible].sort((a,b)=>(a.gift??1e3+a.written)-(b.gift??1e3+b.written)).map((b)=>`${b.title} (by ${b.author})\n${location.origin}${location.pathname}?v=5#missing/gift/${b.asin}`).join('\n\n');try{await navigator.clipboard.writeText(s);toast('Gift list copied')}catch{toast('Your browser blocked copying')}};
 
 /* ---------- the crossing: a walker who keeps pace with your scroll, and what follows if you never pause ---------- */
 const map=(()=>{
   const cv=$('#map'),c=cv.getContext('2d'),nav=$('#stops'),tip=$('#tip'); let W=0,H=0,pos=0,goal=0,fear=0,lastS=-9e9,run=false,gone=0,prev=0;
   const y=(x)=>H*.62+Math.sin(x/W*9)*H*.1+Math.sin(x/W*23+1)*H*.045, X=(i)=>W*(.03+.94*(shown.length>1?i/(shown.length-1):.5));
   const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};
-  function set(){ size(); nav.textContent=''; const w=shown.length>1?W*.94/(shown.length-1):W; shown.forEach((b,i)=>{const a=document.createElement('a');a.href='#b-'+b.asin;a.setAttribute('aria-label',b.title+(b.owned?', owned':', missing'));a.style.cssText=`left:${X(i)-w/2}px;width:${w}px`;a.onclick=(e)=>{e.preventDefault();jump(i)};
+  function set(){ size(); nav.textContent=''; const w=shown.length>1?W*.94/(shown.length-1):W; shown.forEach((b,i)=>{const a=document.createElement('a');a.href='#b-'+b.asin;a.setAttribute('aria-label',b.title+(b.owned?', owned':giftConfirmed.has(b.asin)?', gifted':', missing'));a.style.cssText=`left:${X(i)-w/2}px;width:${w}px`;a.onclick=(e)=>{e.preventDefault();jump(i)};
       a.onmouseenter=a.onfocus=()=>{tip.textContent=b.title;tip.classList.add('on');tip.style.left=clamp(X(i)-tip.offsetWidth/2,8,W-tip.offsetWidth-8)+'px'};a.onmouseleave=a.onblur=()=>tip.classList.remove('on');nav.append(a)}); track(); pos=goal; draw(); }
   function track(){ const m=innerHeight*.45; let g=0; for(let i=0;i<rows.length;i++){const r=rows[i].getBoundingClientRect(); if(r.top<=m) g=i+clamp((m-r.top)/r.height,0,1)*.98; else break} goal=Math.min(g,Math.max(0,rows.length-1)); }
   function draw(){ if(!W)return; c.clearRect(0,0,W,H); const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#170b18');g.addColorStop(1,'#4d2436');c.fillStyle=g;c.fillRect(0,0,W,H);

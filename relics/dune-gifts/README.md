@@ -15,3 +15,7 @@ Source: worker.mjs, schema.sql, wrangler.jsonc. The initial deployment used Clou
 2026-12-25 — Deacon + dot — Dot-Ref: DOT-20261225-DUNEGIFTS
 
 Verified two genuine recipient-side Audible gift receipts for Chapterhouse: Dune and The Road to Dune; confirmed the exact ASINs, recorded both as Gifted in production D1, and added the durable JSON snapshot. No redemption or source Owned changes. The snapshot intentionally excludes personal, purchase and claim details.
+
+2026-12-25 — Deacon + dot — Dot-Ref: DOT-20261225-DUNELIST
+
+Live confirmed states now drive the wishlist count, distinct received-gift section in gift order, random suggestions, copied gift links and navigation labels. Gift suggestions exclude confirmed and temporarily reserved titles. Library ownership remains separate. The Gmail event monitor is active and confirms exact authenticated matching recipient gift receipts automatically, without redemption.
