@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "books": {
+    "B002V0K6D8": {
+      "status": "gifted",
+      "verifiedDate": "2026-12-25"
+    },
+    "B002V8DH3Q": {
+      "status": "gifted",
+      "verifiedDate": "2026-12-25"
+    }
+  }
+}
